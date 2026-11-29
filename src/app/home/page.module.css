@@ -36,10 +36,29 @@
 }
 
 .pages {
-  display: flex;
-  justify-content: center;
+  align-self: center;
+  display: grid;
+  grid-template-columns: 6rem auto 6rem;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.pages a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.pages a:first-child {
+  justify-self: start;
+}
+
+.pages a:last-child {
+  justify-self: end;
+}
+
+.pages a:hover {
+  text-decoration: underline;
 }
 
 .card:hover {

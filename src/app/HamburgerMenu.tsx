@@ -6,8 +6,14 @@ export function HamburgerMenu({ username, isAdmin }: { username: string; isAdmin
   return (
     <div className={styles.authButtons}>
       <a className={styles.account}  href="/profile">{username}</a>
-      <button id={styles.popover}  popoverTarget="account-menu" className={styles.account}>
-        <img src="/images/burger.svg" alt="" />
+      <button id={styles.popover}  popoverTarget="account-menu" className={styles.account} aria-label="Account menu">
+        {/* Inlined from /images/burger.svg so its colors follow the theme (see .burger in navbar.module.css). */}
+        <svg className={styles.burger} viewBox="0 0 512 512" aria-hidden="true">
+          <circle cx="256" cy="256" r="256" />
+          <path d="M151.65,197.87c-23.78,0-43.13-19.35-43.13-43.13s19.35-43.13,43.13-43.13h208.7c23.78,0,43.13,19.35,43.13,43.13s-19.35,43.13-43.13,43.13h-208.7Z" />
+          <path d="M151.65,299.13c-23.78,0-43.13-19.35-43.13-43.13s19.35-43.13,43.13-43.13h208.7c23.78,0,43.13,19.35,43.13,43.13s-19.35,43.13-43.13,43.13h-208.7Z" />
+          <path d="M151.65,400.39c-23.78,0-43.13-19.35-43.13-43.13s19.35-43.13,43.13-43.13h208.7c23.78,0,43.13,19.35,43.13,43.13s-19.35,43.13-43.13,43.13h-208.7Z" />
+        </svg>
       </button>
       <nav id="account-menu" popover="auto" className={styles.dropdown}>
         <a href="/profile">Profile</a>

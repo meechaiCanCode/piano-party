@@ -1,9 +1,7 @@
 .content {
-    background-color: var(--color-bg);
     max-width: 85vw;
     min-width: 40vw;
     padding: 2rem;
-    box-shadow: 0 2px 8px var(--color-shadow);
     justify-content: center;
     text-align: center;
     align-items: center;
@@ -13,9 +11,13 @@
     width: 50%;
 }
 
-.content img {
+/* The SVG is a mask, the color comes from the theme. */
+.logo {
+    display: block;
     width: 30vw;
-    height: auto;
+    aspect-ratio: 2253.7 / 1458.79; /* the SVG's viewBox */
+    background-color: var(--color-accent);
+    mask: url("/images/logo-text-blue.svg") center / contain no-repeat;
 }
 
 .content .buttons {

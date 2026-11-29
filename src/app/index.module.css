@@ -1,9 +1,9 @@
 .content {
-    background-color: #f2f2f2;
+    background-color: var(--color-bg);
     max-width: 85vw;
     min-width: 40vw;
     padding: 2rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 2px 8px var(--color-shadow);
     justify-content: center;
     text-align: center;
     align-items: center;
@@ -28,11 +28,11 @@
 }
 
 .content .buttons a {
-  background-color: #6c6cff;
+  background-color: var(--color-accent);
   text-decoration: none;
   border: none;
   border-radius: 9999px;
-  color: #f2f2f2;
+  color: var(--color-text-on-accent);
   padding: 10px 32px;
   display: inline-block;
   font-size: 1.5vw;

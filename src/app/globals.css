@@ -1,3 +1,52 @@
+:root {
+  --hover-mix: black;
+  --color-accent: #6c6cff;
+  --color-accent-hover: color-mix(
+    in srgb,
+    var(--color-accent),
+    var(--hover-mix) 10%
+  );
+  --color-accent-soft: #9292ff;
+  --color-bg: #f2f2f2;
+  --color-surface: #2f2f2f;
+  --color-surface-raised: #3a3a3a;
+  --color-surface-sunken: #111;
+  --color-text: #1b1b1b;
+  --color-text-on-accent: #f2f2f2;
+  --color-text-muted: #999;
+  --color-text-subtle: #444;
+  --color-text-secondary: #2f2f2f;
+  --color-disabled: #444;
+  --color-secondary: #c2c2c2;
+  --color-secondary-hover: color-mix(
+    in srgb,
+    var(--color-secondary),
+    var(--hover-mix) 15%
+  );
+  --color-overlay-hover: color-mix(
+    in srgb,
+    var(--color-text-on-accent),
+    transparent 85%
+  );
+  --color-border: #a2a2a2;
+  --color-border-light: #c2c2c2;
+  --color-error: #ff8a80;
+  --color-error-hover: color-mix(
+    in srgb,
+    var(--color-error),
+    var(--hover-mix) 15%
+  );
+  --color-success: #aaddaa;
+  --color-success-hover: color-mix(
+    in srgb,
+    var(--color-success),
+    var(--hover-mix) 15%
+  );
+  --color-error-rgb: 179, 38, 30;
+  --color-shadow: rgba(0, 0, 0, 0.4);
+  --color-shadow-soft: rgba(0, 0, 0, 0.2);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -10,16 +59,21 @@ body {
   flex-direction: column;
   padding-top: 50px;
   font-family: var(--font-body), sans-serif;
-  background: radial-gradient(circle at 50% 50%, #6c6cff, #f2f2f2 70%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--color-accent),
+    var(--color-bg) 70%
+  );
 }
 
 main {
-    flex: 1;
-    display: flex;
-    justify-content: center;
+  flex: 1;
+  display: flex;
+  justify-content: center;
 }
 
-p, h1 {
-    padding: 5px;
-    color: #1b1b1b;
+p,
+h1 {
+  padding: 5px;
+  color: var(--color-text);
 }

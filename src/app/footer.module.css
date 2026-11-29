@@ -1,7 +1,7 @@
 .footer {
     width: 100%;
-    background-color: #6c6cff;
-    color: #f2f2f2;
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
     padding: 5px 15px;
     display: flex;
     justify-content: space-between;

@@ -2,11 +2,24 @@ import Link from "next/link";
 import styles from "./navbar.module.css";
 import { logout } from "./logout/actions";
 
-export function HamburgerMenu({ username, isAdmin }: { username: string; isAdmin: boolean }) {
+export function HamburgerMenu({
+  username,
+  isAdmin,
+}: {
+  username: string;
+  isAdmin: boolean;
+}) {
   return (
     <div className={styles.authButtons}>
-      <a className={styles.account}  href="/profile">{username}</a>
-      <button id={styles.popover}  popoverTarget="account-menu" className={styles.account} aria-label="Account menu">
+      <Link className={styles.account} href="/profile">
+        {username}
+      </Link>
+      <button
+        id={styles.popover}
+        popoverTarget="account-menu"
+        className={styles.account}
+        aria-label="Account menu"
+      >
         {/* Inlined from /images/burger.svg so its colors follow the theme (see .burger in navbar.module.css). */}
         <svg className={styles.burger} viewBox="0 0 512 512" aria-hidden="true">
           <circle cx="256" cy="256" r="256" />
@@ -16,9 +29,9 @@ export function HamburgerMenu({ username, isAdmin }: { username: string; isAdmin
         </svg>
       </button>
       <nav id="account-menu" popover="auto" className={styles.dropdown}>
-        <a href="/profile">Profile</a>
-        <a href="/settings">Settings</a>
-        {isAdmin && <a href="/admin">Admin Dashboard</a>}
+        <Link href="/profile">Profile</Link>
+        <Link href="/settings">Settings</Link>
+        {isAdmin && <Link href="/admin">Admin Dashboard</Link>}
         <form action={logout}>
           <button type="submit">Log out</button>
         </form>

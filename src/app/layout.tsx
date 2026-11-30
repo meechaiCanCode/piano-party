@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import {Navbar} from "./Navbar";
+import {Navbar} from "./navbar/Navbar";
 import {Footer} from "./Footer";
 
 import "@fontsource/cascadia-mono/400.css";
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
-        <Navbar/>
+        <Navbar user={currentUser}/>
         {children}
         <Footer/>
       </body>

@@ -1,5 +1,4 @@
-// Shared by server code (layout, actions) and the client ThemePicker,
-// so it must stay a plain module: no "use client" / "use server".
+// Shared by server code (layout, actions) and the client ThemePicker
 export const THEMES = [
   { id: "light", label: "light" },
   { id: "dark", label: "dark" },

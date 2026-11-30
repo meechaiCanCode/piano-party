@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import {Navbar} from "./Navbar";
+import {Navbar} from "./navbar/Navbar";
 import {Footer} from "./Footer";
 import { getTheme } from "./getTheme";
 import { Cascadia_Mono, Fraunces, IBM_Plex_Sans } from "next/font/google";
+import { getCurrentUser } from "@/server/db/session";
 
 export const metadata: Metadata = {
   title: "Piano Party",
@@ -14,11 +15,13 @@ const display = Fraunces({ subsets: ["latin"], weight: ["500", "600"], variable:
 const body = Cascadia_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body" });
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const currentUser = await getCurrentUser();
+
   const theme = await getTheme();
   return (
     <html lang="en" data-theme={theme} className={`${display.variable} ${body.variable}`}>
       <body>
-        <Navbar/>
+        <Navbar user={currentUser}/>
         {children}
         <Footer/>
       </body>

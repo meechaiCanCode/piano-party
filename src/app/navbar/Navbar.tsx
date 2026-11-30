@@ -25,7 +25,13 @@ export function Navbar({ user }: { user: User | null }){
         }}
         ></input>
         {user ? (
-        <HamburgerMenu username={user.username} isAdmin={user.isAdmin}/>
+        <div className={styles.userActions}>
+          <span className={styles.streak}>
+            <img src={user.streak > 0 ? "/images/Streak.svg" : "/images/InactiveStreak.svg"} alt="Streak" />
+            {user.streak}
+          </span>
+          <HamburgerMenu username={user.username} isAdmin={user.isAdmin}/>
+        </div>
         ) : (
             <div className={styles.authButtons}>
               <Link href="/signup" className={styles.account}>

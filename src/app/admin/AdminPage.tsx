@@ -9,7 +9,7 @@ export async function AdminPage() {
   if (user && user.isAdmin) {
     const banned = await getBannedUsers();
         return (
-            <div className={styles.card}>
+            <div className={`card ${styles.card}`}>
                 <h1>Hello {user.username}!</h1>
                 <p>Welcome to your admin dashboard</p>
                 <p className={styles.hint}>(Empty date gives perma-bans)</p>
@@ -20,7 +20,7 @@ export async function AdminPage() {
         );
     } else {
         return (
-            <p className={styles.card}>You&apos;re not an admin. It was worth a shot, though!</p>
+            <p className={`card ${styles.card}`}>You&apos;re not an admin. It was worth a shot, though!</p>
         );
     }
 }

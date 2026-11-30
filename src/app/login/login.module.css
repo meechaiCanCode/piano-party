@@ -1,13 +1,9 @@
 .card {
-    background-color: #f2f2f2;
-    border: 1px solid #2f2f2f;
-    border-radius: 12px;
-    padding: 2.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .page {
@@ -34,85 +30,84 @@
 }
 
 .field input {
-    width: 100%;
-    padding: 0.65rem 0.85rem;
-    border: 1px solid #2f2f2f;
-    border-radius: 8px;
-    background-color: #f2f2f2;
-    color: #1b1b1b;
-    font-size: 0.95rem;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-surface);
+  border-radius: 8px;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.95rem;
 }
 
 .form input:focus {
-    outline: none;
-    border-color: #9292ff;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2)
+  outline: none;
+  border-color: var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-shadow-soft);
 }
 
-.form button{
-    padding: 0.7rem;
-    border: none;
-    border-radius: 6px;
-    background-color: #9292ff;
-    color: #111;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
+.form button {
+  padding: 0.7rem;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--color-accent-soft);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .form button:hover {
-    background-color: #7272ff;
+  background-color: var(--color-accent-hover);
 }
 
 .form button:disabled {
-    background-color: #444;
-    color: #999;
-    cursor: not-allowed;
+  background-color: var(--color-disabled);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 .form button:focus-visible {
-  outline: 2px solid #9292ff;
+  outline: 2px solid var(--color-accent-soft);
   outline-offset: 2px;
 }
 
-.passwordRow{
-    display: flex;
-    gap: 5px;
+.passwordRow {
+  display: flex;
+  gap: 5px;
 }
 
 .passwordRow button {
   width: 80px;
   font-weight: 400;
-  background-color: #c2c2c2;
-  color: #1b1b1b;
+  background-color: var(--color-secondary);
+  color: var(--color-text);
 }
 
 .passwordRow button:hover {
-  background-color: #a2a2a2;
+  background-color: var(--color-secondary-hover);
 }
 
-.label{
-    color: #2f2f2f;
-    font-size: 16px;
+.label {
+  color: var(--color-text-secondary);
+  font-size: 16px;
 }
 
 .title {
   font-family: var(--font-display), serif;
   margin-bottom: 0.5rem;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid #3a3a3a;
+  border-bottom: 1px solid var(--color-border);
   width: 100%;
   text-align: center;
-  color: #1b1b1b;
+  color: var(--color-text);
 }
 
 .error {
-  color: #ff8a80;
+  color: var(--color-error);
   font-size: 0.85rem;
-  background-color: rgba(179, 38, 30, 0.15);
-  border: 1px solid rgba(179, 38, 30, 0.4);
+  background-color: rgba(var(--color-error-rgb), 0.15);
+  border: 1px solid rgba(var(--color-error-rgb), 0.4);
   border-radius: 6px;
   padding: 0.5rem 0.75rem;
 }
-

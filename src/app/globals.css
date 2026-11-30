@@ -1,3 +1,168 @@
+/*
+ * Themes
+ * - Each theme sets only base colors. Computed colors (hover, overlay) live
+ *   in the :root, [data-theme] block below so they're recomputed on every
+ *   themed element, including the preview swatches in /settings.
+ * - New theme: add a block here and an entry in src/app/themes.ts.
+ */
+
+/* light (default) */
+:root,
+[data-theme="light"] {
+  --hover-mix: black;
+  --color-accent: #6c6cff;
+  --color-accent-soft: #9292ff;
+  --color-bg: #f2f2f2;
+  --color-card: #ffffff; /* surfaces sit above --color-bg */
+  --color-surface: #2f2f2f;
+  --color-surface-raised: #3a3a3a;
+  --color-surface-sunken: #111;
+  --color-text: #1b1b1b;
+  --color-text-on-accent: #f2f2f2;
+  --color-text-muted: #999;
+  --color-text-subtle: #444;
+  --color-text-secondary: #2f2f2f;
+  --color-disabled: #444;
+  --color-secondary: #c2c2c2;
+  --color-border: #a2a2a2;
+  --color-border-light: #c2c2c2;
+  --color-error: #ff8a80;
+  --color-error-rgb: 179, 38, 30;
+  --color-success: #aaddaa;
+  --color-shadow: rgba(0, 0, 0, 0.4);
+  --color-shadow-soft: rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] {
+  --hover-mix: white;
+  --color-accent: #6c6cff;
+  --color-accent-soft: #4b4bc4;
+  --color-bg: #1e1e24;
+  --color-card: #27272f;
+  --color-surface: #5a5a66;
+  --color-surface-raised: #4a4a55;
+  --color-surface-sunken: #0f0f12;
+  --color-text: #e6e6eb;
+  --color-text-on-accent: #ffffff;
+  --color-text-muted: #8a8a95;
+  --color-text-subtle: #b0b0ba;
+  --color-text-secondary: #c8c8d0;
+  --color-disabled: #3a3a44;
+  --color-secondary: #3a3a44;
+  --color-border: #4a4a55;
+  --color-border-light: #34343c;
+  --color-error: #ff8a80;
+  --color-error-rgb: 255, 138, 128;
+  --color-success: #2f6b3a;
+  --color-shadow: rgba(0, 0, 0, 0.6);
+  --color-shadow-soft: rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="gruvbox"] {
+  --hover-mix: white;
+  --color-accent: #fabd2f;
+  --color-accent-soft: #8f6a1a;
+  --color-bg: #282828;
+  --color-card: #32302f;
+  --color-surface: #665c54;
+  --color-surface-raised: #504945;
+  --color-surface-sunken: #1d2021;
+  --color-text: #ebdbb2;
+  --color-text-on-accent: #282828;
+  --color-text-muted: #928374;
+  --color-text-subtle: #bdae93;
+  --color-text-secondary: #d5c4a1;
+  --color-disabled: #3c3836;
+  --color-secondary: #3c3836;
+  --color-border: #504945;
+  --color-border-light: #3c3836;
+  --color-error: #fb4934;
+  --color-error-rgb: 251, 73, 52;
+  --color-success: #79740e;
+  --color-shadow: rgba(0, 0, 0, 0.6);
+  --color-shadow-soft: rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="nord"] {
+  --hover-mix: white;
+  --color-accent: #88c0d0;
+  --color-accent-soft: #5e81ac;
+  --color-bg: #2e3440;
+  --color-card: #3b4252;
+  --color-surface: #4c566a;
+  --color-surface-raised: #434c5e;
+  --color-surface-sunken: #242933;
+  --color-text: #eceff4;
+  --color-text-on-accent: #2e3440;
+  --color-text-muted: #7b88a1;
+  --color-text-subtle: #a5b0c5;
+  --color-text-secondary: #d8dee9;
+  --color-disabled: #3b4252;
+  --color-secondary: #434c5e;
+  --color-border: #4c566a;
+  --color-border-light: #3b4252;
+  --color-error: #bf616a;
+  --color-error-rgb: 191, 97, 106;
+  --color-success: #5d7a4a;
+  --color-shadow: rgba(0, 0, 0, 0.5);
+  --color-shadow-soft: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="sonokai"] {
+  --hover-mix: white;
+  --color-accent: #9ed072;
+  --color-accent-soft: #55703f;
+  --color-bg: #2c2e34;
+  --color-card: #353841;
+  --color-surface: #595f6f;
+  --color-surface-raised: #414550;
+  --color-surface-sunken: #222327;
+  --color-text: #e2e2e3;
+  --color-text-on-accent: #2c2e34;
+  --color-text-muted: #7f8490;
+  --color-text-subtle: #a7a9b0;
+  --color-text-secondary: #c5c5c8;
+  --color-disabled: #33353f;
+  --color-secondary: #414550;
+  --color-border: #414550;
+  --color-border-light: #363944;
+  --color-error: #fc5d7c;
+  --color-error-rgb: 252, 93, 124;
+  --color-success: #4b6b37;
+  --color-shadow: rgba(0, 0, 0, 0.5);
+  --color-shadow-soft: rgba(0, 0, 0, 0.3);
+}
+
+/* Computed from the base colors above. */
+:root,
+[data-theme] {
+  --color-accent-hover: color-mix(
+    in srgb,
+    var(--color-accent),
+    var(--hover-mix) 10%
+  );
+  --color-secondary-hover: color-mix(
+    in srgb,
+    var(--color-secondary),
+    var(--hover-mix) 15%
+  );
+  --color-overlay-hover: color-mix(
+    in srgb,
+    var(--color-text-on-accent),
+    transparent 85%
+  );
+  --color-error-hover: color-mix(
+    in srgb,
+    var(--color-error),
+    var(--hover-mix) 15%
+  );
+  --color-success-hover: color-mix(
+    in srgb,
+    var(--color-success),
+    var(--hover-mix) 15%
+  );
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -10,16 +175,32 @@ body {
   flex-direction: column;
   padding-top: 50px;
   font-family: var(--font-body), sans-serif;
-  background: radial-gradient(circle at 50% 50%, #6c6cff, #f2f2f2 70%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--color-accent),
+    var(--color-bg) 70%
+  );
+  color: var(--color-text);
 }
 
 main {
-    flex: 1;
-    display: flex;
-    justify-content: center;
+  flex: 1;
+  display: flex;
+  justify-content: center;
 }
 
-p, h1 {
-    padding: 5px;
-    color: #1b1b1b;
+p,
+h1 {
+  padding: 5px;
+}
+
+/*
+ * Shared card look.
+ * Sets surface, not layout.
+ */
+.card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px var(--color-shadow);
 }

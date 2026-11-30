@@ -103,12 +103,11 @@ export default function PianoKeyboard({ onNotePress }: PianoKeyboardProps) {
     }
 
     return (
-        <div style={{ width: "min(720px, 92vw)", marginInline: "auto", overflowX: "auto" }}>
+        <div style={{ width: "100%", marginInline: "auto", overflowX: "auto", aspectRatio: "14 / 3"}}>
             {error && <p role="alert">{error}</p>}
             <Piano
                 noteRange={noteRange}
                 keyboardShortcuts={keyboardShortcuts}
-                width={540}
                 disabled={!sample}
                 playNote={playNote}
                 stopNote={stopNote}

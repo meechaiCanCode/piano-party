@@ -13,12 +13,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build \
-    && chown -R node:node /app
-
-ENV NODE_ENV=production
+RUN npm ci --no-audit --no-fund
+COPY --chown=node:node . .
+RUN chown node:node /app
+ENV NODE_ENV=development
 USER node
 EXPOSE 3000
-CMD ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]
+CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]

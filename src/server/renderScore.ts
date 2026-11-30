@@ -3,6 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { Midi } from "@tonejs/midi";
 
 const execFileAsync = promisify(execFile);
 const CACHE = new Map<string, Promise<Score | null>>();
@@ -210,143 +211,18 @@ function alignNotes(
 export type MidiNote = { onset: number; start: number; end: number; pitch: number; velocity: number };
 
 export function parseMidi(data: Buffer): MidiNote[] {
-    if (data.length < 14 || data.toString("ascii", 0, 4) !== "MThd") {
-        throw new Error("Invalid MIDI file");
-    }
-    const headerLength = data.readUInt32BE(4);
-    const trackCount = data.readUInt16BE(10);
-    const ticksPerQuarter = data.readUInt16BE(12);
-    if (headerLength < 6 || !ticksPerQuarter || (ticksPerQuarter & 0x8000)) {
-        throw new Error("Unsupported MIDI timing");
-    }
-    // LilyPond's MIDI timeline is expressed in whole notes.
-    const division = ticksPerQuarter * 4;
-
-    let position = 8 + headerLength;
-    const tempos: { tick: number; tempo: number }[] = [];
-    const raw: { startTick: number; endTick: number; pitch: number; velocity: number }[] = [];
-
-    for (let track = 0; track < trackCount && position + 8 <= data.length; track++) {
-        while (position + 8 <= data.length && data.toString("ascii", position, position + 4) !== "MTrk") {
-            position += 8 + data.readUInt32BE(position + 4);
-        }
-        if (position + 8 > data.length) break;
-
-        const length = data.readUInt32BE(position + 4);
-        const end = Math.min(data.length, position + 8 + length);
-        position += 8;
-
-        let tick = 0;
-        let running = 0;
-        const active = new Map<number, { tick: number; velocity: number }[]>();
-
-        while (position < end) {
-            let delta = 0;
-            let byte: number;
-            do {
-                byte = data[position++]!;
-                delta = (delta << 7) | (byte & 0x7f);
-            } while (byte & 0x80 && position < end);
-            tick += delta;
-
-            let status = data[position]!;
-            if (status & 0x80) {
-                position++;
-                running = status;
-            } else {
-                status = running;
-            }
-
-            if ((status & 0xf0) === 0xf0) {
-                if (status === 0xff) {
-                    const type = data[position++]!;
-                    let length = 0;
-                    do {
-                        byte = data[position++]!;
-                        length = (length << 7) | (byte & 0x7f);
-                    } while (byte & 0x80 && position < end);
-                    if (type === 0x51 && length === 3 && position + 3 <= end) {
-                        tempos.push({
-                            tick,
-                            tempo: (data[position]! << 16) | (data[position + 1]! << 8) | data[position + 2]!,
-                        });
-                    }
-                    position += length;
-                } else {
-                    let length = 0;
-                    do {
-                        byte = data[position++]!;
-                        length = (length << 7) | (byte & 0x7f);
-                    } while (byte & 0x80 && position < end);
-                    position += length;
-                }
-                continue;
-            }
-
-            const kind = status & 0xf0;
-            const channel = status & 0x0f;
-            if (kind === 0x80 || kind === 0x90) {
-                if (position + 1 >= end) break;
-                const pitch = data[position++]!;
-                const velocity = data[position++]!;
-                const id = channel * 128 + pitch;
-                if (kind === 0x90 && velocity > 0) {
-                    const queue = active.get(id);
-                    if (queue) queue.push({ tick, velocity });
-                    else active.set(id, [{ tick, velocity }]);
-                } else {
-                    const note = active.get(id)?.shift();
-                    if (note) raw.push({ startTick: note.tick, endTick: tick, pitch, velocity: note.velocity });
-                }
-            } else if (kind === 0xa0 || kind === 0xb0 || kind === 0xe0) {
-                position += 2;
-            } else if (kind === 0xc0 || kind === 0xd0) {
-                position += 1;
-            } else {
-                break;
-            }
-        }
-
-        for (const [id, queue] of active) {
-            for (const note of queue) {
-                raw.push({ startTick: note.tick, endTick: tick, pitch: id % 128, velocity: note.velocity });
-            }
-        }
-        position = end;
-    }
-
-    tempos.sort((a, b) => a.tick - b.tick);
-    const tempoMap: { tick: number; tempo: number }[] = [];
-    for (const tempo of tempos.length && tempos[0].tick === 0 ? tempos : [{ tick: 0, tempo: 500000 }, ...tempos]) {
-        if (tempoMap.length && tempoMap[tempoMap.length - 1].tick === tempo.tick) {
-            tempoMap[tempoMap.length - 1] = tempo;
-        } else {
-            tempoMap.push(tempo);
-        }
-    }
-
-    function seconds(target: number): number {
-        let result = 0;
-        for (let index = 0; index < tempoMap.length; index++) {
-            const segment = tempoMap[index];
-            const next = tempoMap[index + 1];
-            const stop = next ? Math.min(target, next.tick) : target;
-            if (stop > segment.tick) {
-                result += (stop - segment.tick) * segment.tempo * 4 / (division * 1_000_000);
-            }
-            if (!next || target <= next.tick) break;
-        }
-        return result;
-    }
-
-    return raw
-        .sort((a, b) => a.startTick - b.startTick || a.pitch - b.pitch)
+    const midi = new Midi(data);
+    if (!midi.header.ppq) throw new Error("Unsupported MIDI timing");
+    const wholeNote = midi.header.ppq * 4;
+    return midi.tracks
+        .flatMap(track => track.notes)
+        .sort((a, b) => a.ticks - b.ticks || a.midi - b.midi)
         .map(note => ({
-            onset: note.startTick / division,
-            start: seconds(note.startTick),
-            end: Math.max(seconds(note.endTick), seconds(note.startTick) + 0.01),
-            pitch: note.pitch,
-            velocity: note.velocity,
+            onset: note.ticks / wholeNote,
+            start: note.time,
+            end: Math.max(note.time + note.duration, note.time + 0.01),
+            pitch: note.midi,
+            velocity: Math.round(note.velocity * 127),
         }));
 }
 

@@ -8,7 +8,7 @@ import styles from "./player.module.css";
 const SAMPLE_MIDI = [21, 33, 45, 57, 69, 81, 93, 105];
 const VISIBLE_SYSTEMS = 2;
 const SYSTEM_PADDING = 4;
-const HIGHLIGHT = "#1769f6";
+const HIGHLIGHT = "#6c6cff";
 const LOOKAHEAD = 2;
 const SCHEDULE_INTERVAL = 250;
 const HIT_WINDOW = 0.15;

@@ -16,6 +16,7 @@
     "dependencies": {
         "@fontsource/cascadia-mono": "^5.3.0",
         "@fontsource/fraunces": "^5.3.0",
+        "@tonejs/midi": "^2.0.28",
         "bcryptjs": "^3.0.3",
         "classnames": "^2.5.1",
         "just-range": "^4.2.0",

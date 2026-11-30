@@ -8,6 +8,7 @@ import { Midi } from "@tonejs/midi";
 const execFileAsync = promisify(execFile);
 const CACHE = new Map<string, Promise<Score | null>>();
 const SYSTEM_PADDING = 4;
+const MIDI_FILE = { score: /^score(-\d+)?\.midi?$/i, playback: /^playback(-\d+)?\.midi?$/i };
 
 export type ScoreNote = {
     start: number;
@@ -70,7 +71,7 @@ async function renderUncached(filePath: string): Promise<Score | null> {
         // shortcut: \bar "|:" repeat marks are visual only; they need measure-level
         // wrapping if those scores should also repeat.
         let midiStdout = layoutStdout;
-        let midiBase = "score";
+        let midiBase: keyof typeof MIDI_FILE = "score";
         if ((await readFile(source, { encoding: "utf8" })).includes("\\repeat")) {
             try {
                 const { stdout } = await execFileAsync(binary, [
@@ -93,7 +94,7 @@ async function renderUncached(filePath: string): Promise<Score | null> {
         }
 
         const midiFiles = midiBase === "score" ? files : await readdir(temp);
-        const midiFile = midiFiles.filter(file => new RegExp(`^${midiBase}(-\\d+)?\\.midi?$`, "i").test(file)).sort()[0];
+        const midiFile = midiFiles.filter(file => MIDI_FILE[midiBase].test(file)).sort()[0];
         const ppnotes = parsePpNotes(midiStdout);
         const midiNotes = midiFile ? parseMidi(await readFile(path.join(temp, midiFile))) : [];
 
@@ -226,9 +227,12 @@ export function parseMidi(data: Buffer): MidiNote[] {
         }));
 }
 
+const ATTRIBUTE = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
 function attribute(attributes: string, name: string): string | undefined {
-    const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(attributes);
-    return match?.[1] ?? match?.[2];
+    for (const match of attributes.matchAll(ATTRIBUTE)) {
+        if (match[1].toLowerCase() === name.toLowerCase()) return match[2] ?? match[3];
+    }
 }
 
 function numberAttribute(attributes: string, name: string): number {

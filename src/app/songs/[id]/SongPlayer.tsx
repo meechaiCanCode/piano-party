@@ -101,15 +101,16 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
     }, [notes]);
 
     // Keep the SVG elements stable when feedback or playback controls update.
-    const scorePages = useMemo(() => pages.map((page, index) => (
-        <div
-            key={index}
-            className={styles.page}
-            dangerouslySetInnerHTML={{ __html: page.svg }}
-        />
+    const scorePages = useMemo(() => pages.map((_, index) => (
+        <div key={index} className={styles.page} />
     )), [pages]);
 
     useEffect(() => {
+        pages.forEach((page, index) => {
+            stack.current?.children[index]?.replaceChildren(
+                new DOMParser().parseFromString(page.svg, "image/svg+xml").documentElement,
+            );
+        });
         const found = new Map<string, SVGElement[]>();
         for (const head of stack.current?.querySelectorAll<SVGElement>("[data-note]") ?? []) {
             const key = head.getAttribute("data-note");

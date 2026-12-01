@@ -244,7 +244,7 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
         if (best === -1) {
             wrong(stats.current);
             updateHud();
-            setFeedback(`No match · ${hits.current.size} correct`);
+            setFeedback("Miss · Miss");
             return;
         }
 
@@ -398,7 +398,7 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
         runTimers();
     }
 
-    // Starts a run from the top, dropping any run already in progress without saving it.
+    // Starts a run from the top.
     async function play() {
         if (starting.current || !notes.length) return;
         starting.current = true;
@@ -415,6 +415,18 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
         }
     }
 
+    // Drops the run without saving it and goes back to the Play screen.
+    function restart() {
+        finish();
+        hits.current.clear();
+        stats.current = newStats();
+        nextMiss.current = 0;
+        updateHud();
+        setFeedback("");
+        setError("");
+        setSystem(0);
+    }
+
     const waiting = status === "idle" || status === "loading";
 
     return (
@@ -427,7 +439,7 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
                 <button
                     type="button"
                     className={styles.button}
-                    onClick={() => void play()}
+                    onClick={restart}
                     disabled={waiting}
                 >
                     Restart
@@ -454,7 +466,7 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
             <div className={styles.window} style={{ aspectRatio: String(1 / height) }}>
                 <div
                     ref={stack}
-                    className={waiting || count > 0 ? `${styles.stack} ${styles.dimmed}` : styles.stack}
+                    className={styles.stack}
                     style={{ transform: `translateY(-${scroll}%)` }}
                 >
                     {scorePages}

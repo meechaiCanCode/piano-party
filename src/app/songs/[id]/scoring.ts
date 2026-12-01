@@ -48,3 +48,20 @@ export function wrong(stats: Stats){
   stats.score = Math.max(stats.score - 25, 0);
   stats.incorrect += 1;
 }
+
+export type Grade = "PP" | "S" | "A" | "B" | "C" | "D" | "F";
+
+export function accuracy(notesHit: number, notesMissed: number): number {
+  const judged = notesHit + notesMissed;
+  return judged ? (notesHit / judged) * 100 : 100;
+}
+
+export function grade(accuracy: number): Grade {
+  if (accuracy >= 100) return "PP";
+  if (accuracy >= 95) return "S";
+  if (accuracy >= 90) return "A";
+  if (accuracy >= 80) return "B";
+  if (accuracy >= 70) return "C";
+  if (accuracy >= 60) return "D";
+  return "F";
+}

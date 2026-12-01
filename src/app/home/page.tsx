@@ -10,6 +10,7 @@ type Song = {
   title: string;
   composer: string | null;
   style: string | null;
+  difficulty: number | null;
 };
 
 export default async function Home({ searchParams, }: {
@@ -21,12 +22,12 @@ export default async function Home({ searchParams, }: {
     const page = requestedPage > 0 ? requestedPage : 1;
 
   const { rows: songs } = await pool.query<Song>(
-    `SELECT id, title, composer, style
+    `SELECT id, title, composer, style, difficulty
         FROM songs
         WHERE title ILIKE $1
             OR composer ILIKE $1
             OR style ILIKE $1
-        ORDER BY id
+        ORDER BY difficulty
         LIMIT 21 OFFSET $2`,
         [`%${searchQuery}%`, (page - 1) * 20]
     );
@@ -50,7 +51,7 @@ export default async function Home({ searchParams, }: {
             <p>{song.composer || "Unknown composer"}</p>
             <div className={styles.meta}>
               <span>{song.style || "Unspecified genre"}</span>
-              <span className={styles.difficulty}>Difficulty: N/A</span>
+              <span className={styles.difficulty}>Difficulty: {song.difficulty == null ? "N/A" : Math.round(song.difficulty)}</span>
             </div>
             {best && letter ? (
               <div className={styles.best}>

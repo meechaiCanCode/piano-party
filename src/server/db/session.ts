@@ -22,7 +22,7 @@ export async function getSessionByToken(
   if (!token)
     return null
 
-  const result = await pool.query<Session>(`${SESSION_QUERY} WHERE token = $1`, [token]);
+  const result = await pool.query<Session>(`${SESSION_QUERY} WHERE token = $1 AND time_expires >  now()`, [token]);
   return result.rows[0] ?? null;
 }
 

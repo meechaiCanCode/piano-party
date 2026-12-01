@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/server/db/session";
+import {
+	getSocialLists,
+	searchPlayers,
+	type SocialAction,
+} from "@/server/db/social";
+import { performSocialAction } from "./actions";
+
+type Props = {
+	searchParams: Promise<{
+		q?: string;
+		result?: string;
+	}>;
+};
+
+function ActionButton({
+	action,
+	targetId,
+	label,
+}: {
+	action: SocialAction;
+	targetId: string;
+	label: string;
+}) {
+	return (
+		<form action={performSocialAction.bind(null, action, targetId)}>
+			<button type="submit">{label}</button>
+		</form>
+	);
+}
+
+export default async function FriendsPage({ searchParams }: Props) {
+	const user = await getCurrentUser();
+	if (!user) {
+		redirect("/login");
+	}
+	const params = await searchParams;
+	const query = (params.q ?? "").trim();
+	const [lists, results] = await Promise.all([
+		getSocialLists(user.id),
+		searchPlayers(user.id, query),
+	]);
+	return (
+		<main className="friends-page">
+			<h1>Friends</h1>
+			<section className="friends-section">
+				<h2>Find Players</h2>
+				<form action="/friends" method="get" className="friends-search">
+					<input
+						type="search"
+						name="q"
+						placeholder="Search usernames"
+						defaultValue={query}
+						minLength={2}
+						maxLength={40}
+					/>
+					<button type="submit">Search</button>
+				</form>
+				{query.length >= 2 && results.length === 0 && (
+					<p>No matching players found.</p>
+				)}
+				{results.map((player) => (
+					<div className="friends-player" key={player.id}>
+						<Link href={`/users/${encodeURIComponent(player.username)}`}>
+							{player.username}
+						</Link>
+						<div className="friends-actions">
+							{player.relationship === "none" && (
+								<ActionButton
+									action="send"
+									targetId={player.id}
+									label="Add Friend"
+								/>
+							)}
+							{player.relationship === "incoming" && (
+								<ActionButton
+									action="accept"
+									targetId={player.id}
+									label="Accept"
+								/>
+							)}
+							{player.relationship === "outgoing" && (
+								<span>Request sent</span>
+							)}
+							{player.relationship === "friend" && (
+								<span>Friends</span>
+							)}
+							{player.relationship === "self" && (
+								<span>You</span>
+							)}
+						</div>
+					</div>
+				))}
+			</section>
+			<section className="friends-section">
+				<h2>Incoming Requests ({lists.incoming.length})</h2>
+				{lists.incoming.length === 0 && <p>No incoming requests.</p>}
+				{lists.incoming.map((player) => (
+					<div className="friends-player" key={player.id}>
+						<span>{player.username}</span>
+						<div className="friends-actions">
+							<ActionButton
+								action="accept"
+								targetId={player.id}
+								label="Accept"
+							/>
+							<ActionButton
+								action="decline"
+								targetId={player.id}
+								label="Decline"
+							/>
+						</div>
+					</div>
+				))}
+			</section>
+			<section className="friends-section">
+				<h2>Outgoing Requests ({lists.outgoing.length})</h2>
+				{lists.outgoing.length === 0 && <p>No outgoing requests.</p>}
+				{lists.outgoing.map((player) => (
+					<div className="friends-player" key={player.id}>
+						<span>{player.username}</span>
+						<ActionButton
+							action="cancel"
+							targetId={player.id}
+							label="Cancel"
+						/>
+					</div>
+				))}
+			</section>
+			<section className="friends-section">
+				<h2>My Friends ({lists.friends.length})</h2>
+				{lists.friends.length === 0 && <p>No friends yet.</p>}
+				{lists.friends.map((player) => (
+					<div className="friends-player" key={player.id}>
+						<Link href={`/users/${encodeURIComponent(player.username)}`}>
+							{player.username}
+						</Link>
+						<div className="friends-actions">
+							<ActionButton
+								action="remove"
+								targetId={player.id}
+								label="Remove"
+							/>
+							<ActionButton
+								action="block"
+								targetId={player.id}
+								label="Block"
+							/>
+						</div>
+					</div>
+				))}
+			</section>
+			<section className="friends-section">
+				<h2>Blocked Users ({lists.blocked.length})</h2>
+				{lists.blocked.length === 0 && <p>No blocked users.</p>}
+				{lists.blocked.map((player) => (
+					<div className="friends-player" key={player.id}>
+						<span>{player.username}</span>
+						<ActionButton
+							action="unblock"
+							targetId={player.id}
+							label="Unblock"
+						/>
+					</div>
+				))}
+			</section>
+			{params.result === "success" && (
+				<p role="status">Your changes have been saved.</p>
+			)}
+			{params.result === "error" && (
+				<p role="alert">That action could not be completed.</p>
+			)}
+		</main>
+	);
+}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Score, ScoreSystem } from "@/server/renderScore";
-import PianoKeyboard from "./PianoKeyboard";
+import PianoKeyboard, { noteRange } from "./PianoKeyboard";
 import styles from "./player.module.css";
 
 const SAMPLE_MIDI = [21, 33, 45, 57, 69, 81, 93, 105];
@@ -12,6 +12,7 @@ const HIGHLIGHT = "#6c6cff";
 const LOOKAHEAD = 2;
 const SCHEDULE_INTERVAL = 250;
 const HIT_WINDOW = 0.15;
+const CHORD_WINDOW = 0.03;
 
 type Status = "idle" | "loading" | "playing" | "paused";
 type Sample = { midi: number; buffer: AudioBuffer };
@@ -26,6 +27,16 @@ function nearestSample(pitch: number, samples: Sample[]) {
         }
     }
     return best;
+}
+
+// Move off-keyboard notes by whole octaves to the nearest end of the keyboard,
+// so high notes stay in the top octave and low notes in the bottom one.
+// The keyboard must span at least an octave.
+function foldToKeyboard(pitch: number) {
+    let key = pitch;
+    while (key > noteRange.last) key -= 12;
+    while (key < noteRange.first) key += 12;
+    return key;
 }
 
 function systemY(
@@ -100,6 +111,8 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
         return list.sort((a, b) => a.at - b.at || b.delta - a.delta);
     }, [notes]);
 
+    const keys = useMemo(() => notes.map(note => foldToKeyboard(note.pitch)), [notes]);
+
     // Keep the SVG elements stable when feedback or playback controls update.
     const scorePages = useMemo(() => pages.map((page, index) => (
         <div
@@ -166,7 +179,7 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
         for (let i = firstCandidate.current; i < notes.length; i++) {
             const note = notes[i];
             if (note.start > elapsed + HIT_WINDOW) break;
-            if (note.pitch !== pitch || hits.current.has(i)) continue;
+            if (keys[i] !== pitch || hits.current.has(i)) continue;
 
             const distance = Math.abs(note.start - elapsed);
             if (distance < bestDistance) {
@@ -180,7 +193,13 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
             return;
         }
 
-        hits.current.add(best);
+        // Octave doublings can share a key, so one press covers all of them.
+        for (let i = firstCandidate.current; i < notes.length; i++) {
+            if (notes[i].start > notes[best].start + CHORD_WINDOW) break;
+            if (keys[i] === pitch && Math.abs(notes[i].start - notes[best].start) <= CHORD_WINDOW) {
+                hits.current.add(i);
+            }
+        }
         setFeedback(`Hit! · ${hits.current.size} correct`);
     }
 

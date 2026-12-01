@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { KeyboardShortcuts, MidiNumbers, Piano } from "./react-piano-custom";
 import "./react-piano-custom/styles.css";
 
-const noteRange = {
+export const noteRange = {
     first: MidiNumbers.fromNote("c3"),
     last: MidiNumbers.fromNote("b4"),
 };

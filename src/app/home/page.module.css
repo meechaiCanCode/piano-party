@@ -1,5 +1,5 @@
 .page {
-  padding: 2rem 2rem;
+  padding: 1rem 2rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -8,39 +8,146 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: clamp(9rem, calc((100vh - 19.5rem) / 4), 12rem);
+  gap: 0.6rem;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 1.5rem;
-  background: #f2f2f2;
-  border: 0.175rem solid #6c6cff;
-  border-radius: 1rem;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.7rem 0.9rem;
+  text-decoration: none;
+  color: inherit;
 }
 
 .card h2 {
-  font-size: 1.1rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  min-height: 2.5em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .card h2:hover {
-    text-decoration: underline;
-    cursor: pointer;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .card p {
   padding: 0;
-  color: #2f2f2f;
+  color: var(--color-text);
   font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.meta span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.difficulty {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .pages {
-  display: flex;
-  justify-content: center;
+  align-self: center;
+  display: grid;
+  grid-template-columns: 6rem auto 6rem;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.pages a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.pages a:first-child {
+  justify-self: start;
+}
+
+.pages a:last-child {
+  justify-self: end;
+}
+
+
+.card:hover {
+  border-color: var(--color-accent);
+}
+
+.card:hover h2 {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.best {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  height: 2rem;
+  min-width: 0;
+}
+
+.unplayed {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.grade {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  min-width: 2rem;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.gradePP { color: var(--color-accent); }
+.gradeS { color: var(--color-accent-soft); }
+.gradeA { color: var(--color-success-text); }
+.gradeB { color: var(--color-warn-text); }
+.gradeC { color: var(--color-warn-text); }
+.gradeD { color: var(--color-error-text); }
+.gradeF { color: var(--color-error-text); }
+
+.stats {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  min-width: 0;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.stats dt {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.stats dd {
+  margin: 0;
 }

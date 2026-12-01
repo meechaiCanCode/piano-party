@@ -1,0 +1,39 @@
+.song {
+    width: min(64rem, 100% - 2rem);
+    margin-block: 1.5rem;
+}
+
+.sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.sheet h1,
+.sheet p {
+    padding: 0;
+}
+
+.sheet h1 {
+    font-family: var(--font-display), serif;
+    font-size: 1.75rem;
+    text-align: center;
+}
+
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
+    font-size: 0.85rem;
+}
+
+.details div {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.details dt {
+    color: var(--color-text-muted);
+}

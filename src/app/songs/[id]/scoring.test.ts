@@ -2,9 +2,9 @@ import { hit, miss, newStats, rate, timing, wrong } from "./scoring";
 
 describe("hit", () => {
     test.each([
-        [0.02, 100],
         [0.06, 50],
         [0.09, 25],
+        [0.01, 100],
         [0.12, 10],
     ])("a press %ss off scores %i", (distance, points) => {
         const stats = newStats();

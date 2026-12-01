@@ -70,7 +70,15 @@ describe("getAttemptsByUser", () => {
 
         const result = await statistics.getAttemptsByUser(activeUser.id);
         expect(result.length).toEqual(1);
-        expect(result[0].score).toBe(5);
+        expect(result[0]).toMatchObject({
+          userId: activeUser.id,
+          songId: 1,
+          songCompleted: true,
+          score: 5,
+          notesHit: 0,
+          notesMissed: 0,
+          notesIncorrect: 0,
+        });
     });
 
     test("User without attempts", async () => {

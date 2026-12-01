@@ -23,3 +23,83 @@ p, h1 {
     padding: 5px;
     color: #1b1b1b;
 }
+
+.friends-page,
+.profile-page {
+	width: 100%;
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 2rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	gap: 1.5rem;
+}
+
+.friends-page section,
+.profile-page section {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	padding: 1.5rem;
+	background: #f2f2f2;
+	border: 2px solid #6c6cff;
+	border-radius: 12px;
+	color: #1b1b1b;
+}
+
+.friends-page .friends-search,
+.friends-page .friends-player,
+.friends-page .friends-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.friends-page .friends-search input {
+	flex: 1;
+	min-width: 0;
+}
+
+.friends-page .friends-player {
+	justify-content: space-between;
+	padding: 0.75rem 0;
+	border-bottom: 1px solid #ddd;
+}
+
+.friends-page .friends-actions {
+	flex-wrap: wrap;
+}
+
+.friends-page input,
+.friends-page button,
+.profile-page button {
+	padding: 0.65rem 0.85rem;
+	border: 1px solid #6c6cff;
+	border-radius: 6px;
+	font: inherit;
+}
+
+.friends-page button,
+.profile-page button {
+	background: #9292ff;
+	color: #111;
+	cursor: pointer;
+}
+
+.friends-page button:hover,
+.profile-page button:hover {
+	background: #7272ff;
+}
+
+@media (max-width: 600px) {
+	.friends-page,
+	.profile-page {
+		padding: 1rem;
+	}
+
+	.friends-page .friends-player {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}

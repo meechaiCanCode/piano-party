@@ -12,6 +12,7 @@ export function HamburgerMenu({ username, isAdmin }: { username: string; isAdmin
       <nav id="account-menu" popover="auto" className={styles.dropdown}>
         <a href="/profile">Profile</a>
         <a href="/settings">Settings</a>
+        <a href="/friends">Friends</a>
         {isAdmin && <a href="/admin">Admin Dashboard</a>}
         <form action={logout}>
           <button type="submit">Log out</button>

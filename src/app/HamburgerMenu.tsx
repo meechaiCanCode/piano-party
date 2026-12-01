@@ -31,6 +31,7 @@ export function HamburgerMenu({
       <nav id="account-menu" popover="auto" className={styles.dropdown}>
         <Link href="/profile">Profile</Link>
         <Link href="/settings">Settings</Link>
+        <a href="/friends">Friends</a>
         {isAdmin && <Link href="/admin">Admin Dashboard</Link>}
         <form action={logout}>
           <button type="submit">Log out</button>

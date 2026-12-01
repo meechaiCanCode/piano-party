@@ -73,6 +73,6 @@ export async function getAttemptsByUser(userId : string | null) : Promise<Attemp
 {
     if (!userId)
         return [];
-    const result = await pool.query("SELECT * FROM Attempts WHERE user_id = $1", [userId]);
+    const result = await pool.query(`SELECT ${ATTEMPT_FIELDS}  FROM Attempts WHERE user_id = $1`, [userId]);
     return result.rows;
 }

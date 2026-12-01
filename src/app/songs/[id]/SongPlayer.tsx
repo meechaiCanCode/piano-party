@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import type { Score, ScoreSystem } from "@/server/renderScore";
 import PianoKeyboard, { noteRange } from "./PianoKeyboard";
 import styles from "./player.module.css";
+import { saveAttempt } from "./actions";
+import { hit, miss, wrong, newStats, rate, timing } from "./scoring";
 
 const SAMPLE_MIDI = [21, 33, 45, 57, 69, 81, 93, 105];
 const VISIBLE_SYSTEMS = 2;
@@ -14,7 +16,7 @@ const SCHEDULE_INTERVAL = 250;
 const HIT_WINDOW = 0.15;
 const CHORD_WINDOW = 0.03;
 
-type Status = "idle" | "loading" | "counting" | "playing" | "paused";
+type Status = "idle" | "loading" | "counting" | "playing";
 type Sample = { midi: number; buffer: AudioBuffer };
 type Change = { at: number; key: string; delta: number; system?: number };
 type Band = { width: number; offset: number };
@@ -71,12 +73,16 @@ function camera(pages: Score["pages"], systems: ScoreSystem[]) {
     return { bands, height: height || 1, total };
 }
 
-export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
+export default function SongPlayer({ pages, notes, systems, countIn, songId }: Score & { songId: number }) {
     const [status, setStatus] = useState<Status>("idle");
     const [system, setSystem] = useState(0);
     const [count, setCount] = useState(0);
     const [feedback, setFeedback] = useState("");
     const [error, setError] = useState("");
+    const [hud, setHud] = useState({ score: 0, combo: 0, accuracy: 100 });
+    const stats = useRef(newStats());
+    const nextMiss = useRef(0);
+    const startedAt = useRef<Date | null>(null);
 
     const stack = useRef<HTMLDivElement>(null);
     const heads = useRef(new Map<string, SVGElement[]>());
@@ -92,7 +98,7 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
     const firstCandidate = useRef(0);
     const scheduler = useRef(0);
     const frame = useRef(0);
-    const toggling = useRef(false);
+    const starting = useRef(false);
 
     const { bands, height, total } = useMemo(() => camera(pages, systems), [pages, systems]);
 
@@ -161,6 +167,46 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         setStatus("idle");
     }
 
+    function updateHud() {
+        const notesHit = hits.current.size;
+        const judged = notesHit + stats.current.missed;
+        setHud({
+            score: stats.current.score,
+            combo: stats.current.combo,
+            accuracy: judged ? Math.round((notesHit / judged) * 100) : 100,
+        });
+    }
+
+    // Settle every note before the given time, counting the unplayed ones as misses.
+    function collectMisses(before: number) {
+        const settled = nextMiss.current;
+        while (nextMiss.current < notes.length && notes[nextMiss.current].start < before) {
+            if (!hits.current.has(nextMiss.current)) miss(stats.current);
+            nextMiss.current++;
+        }
+        if (nextMiss.current !== settled) updateHud();
+    }
+
+    async function submitAttempt() {
+        // Read the stats before awaiting, so a replay can't reset them first.
+        const attempt = {
+            songId,
+            songCompleted: true,
+            timePlayed: startedAt.current ?? new Date(),
+            score: stats.current.score,
+            notesHit: hits.current.size,
+            notesMissed: stats.current.missed,
+            notesIncorrect: stats.current.incorrect,
+        };
+
+        try {
+            const result = await saveAttempt(attempt);
+            if (typeof result === "string") setError(result);
+        } catch {
+            setError("Your score could not be saved.");
+        }
+    }
+
     function checkNote(pitch: number) {
         const context = audio.current;
         if ((status !== "counting" && status !== "playing") || context?.state !== "running") return;
@@ -168,6 +214,8 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         const elapsed = context.currentTime - origin.current;
         // Presses during the count-in don't count, apart from a slightly early first note.
         if (elapsed < -HIT_WINDOW) return;
+
+        collectMisses(elapsed - HIT_WINDOW);
 
         // Notes are ordered by start time. Skip notes too old to match again.
         while (
@@ -180,7 +228,8 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         let best = -1;
         let bestDistance = Infinity;
 
-        for (let i = firstCandidate.current; i < notes.length; i++) {
+        // Notes already settled as missed can't be hit afterwards.
+        for (let i = Math.max(firstCandidate.current, nextMiss.current); i < notes.length; i++) {
             const note = notes[i];
             if (note.start > elapsed + HIT_WINDOW) break;
             if (keys[i] !== pitch || hits.current.has(i)) continue;
@@ -193,9 +242,15 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         }
 
         if (best === -1) {
+            wrong(stats.current);
+            updateHud();
             setFeedback(`No match · ${hits.current.size} correct`);
             return;
         }
+
+        // Skipped notes break the combo before this hit extends it.
+        collectMisses(notes[best].start - CHORD_WINDOW);
+        hit(stats.current, bestDistance);
 
         // Octave doublings can share a key, so one press covers all of them.
         for (let i = firstCandidate.current; i < notes.length; i++) {
@@ -204,7 +259,8 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
                 hits.current.add(i);
             }
         }
-        setFeedback(`Hit! · ${hits.current.size} correct`);
+        updateHud();
+        setFeedback(`${rate(bestDistance)} · ${timing(elapsed - notes[best].start)}`);
     }
 
     function schedule() {
@@ -249,6 +305,7 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         const elapsed = context.currentTime - origin.current;
         setCount(elapsed < 0 ? Math.min(countIn.beats, Math.ceil(-elapsed / countIn.beatSeconds)) : 0);
         if (elapsed >= 0) setStatus(current => current === "counting" ? "playing" : current);
+        collectMisses(elapsed - HIT_WINDOW);
 
         while (nextChange.current < changes.length && changes[nextChange.current].at <= elapsed) {
             const change = changes[nextChange.current++];
@@ -266,6 +323,8 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         // Let a short final note use its full late-hit window.
         const lastStart = notes[notes.length - 1].start;
         if (nextChange.current === changes.length && elapsed >= lastStart + HIT_WINDOW) {
+            collectMisses(Infinity);
+            void submitAttempt();
             finish();
         } else {
             frame.current = requestAnimationFrame(tick);
@@ -328,6 +387,10 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         nextChange.current = 0;
         firstCandidate.current = 0;
         hits.current.clear();
+        stats.current = newStats();
+        nextMiss.current = 0;
+        startedAt.current = new Date();
+        updateHud();
         setFeedback("");
         setSystem(0);
         setCount(countIn.beats);
@@ -335,40 +398,22 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
         runTimers();
     }
 
-    async function toggle() {
-        if (toggling.current || !notes.length) return;
-        toggling.current = true;
+    // Starts a run from the top, dropping any run already in progress without saving it.
+    async function play() {
+        if (starting.current || !notes.length) return;
+        starting.current = true;
         setError("");
 
         try {
-            const context = audio.current;
-            if ((status === "counting" || status === "playing") && context) {
-                stopTimers();
-                await context.suspend();
-                if (audio.current === context) setStatus("paused");
-            } else if (status === "paused" && context) {
-                await context.resume();
-                if (audio.current !== context) return;
-                setStatus(context.currentTime < origin.current ? "counting" : "playing");
-                runTimers();
-            } else if (status === "idle") {
-                await start();
-            }
+            finish();
+            await start();
         } catch {
             finish();
             setError("Playback could not continue.");
         } finally {
-            toggling.current = false;
+            starting.current = false;
         }
     }
-
-    const buttonLabel = {
-        idle: "Play",
-        loading: "Loading…",
-        counting: "Pause",
-        playing: "Pause",
-        paused: "Resume",
-    }[status];
 
     const waiting = status === "idle" || status === "loading";
 
@@ -379,14 +424,31 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
             aria-label="Sheet music player"
         >
             <div className={styles.controls}>
-                {!waiting && (
-                    <button type="button" className={styles.button} onClick={() => void toggle()}>
-                        {buttonLabel}
-                    </button>
-                )}
+                <button
+                    type="button"
+                    className={styles.button}
+                    onClick={() => void play()}
+                    disabled={waiting}
+                >
+                    Restart
+                </button>
                 {feedback && <span className={styles.status} role="status">{feedback}</span>}
                 {!notes.length && <span className={styles.status}>No playable score for this song.</span>}
                 {error && <span className={styles.error} role="alert">{error}</span>}
+                <dl className={styles.hud}>
+                    <div>
+                        <dt>Score</dt>
+                        <dd>{hud.score.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                        <dt>Combo</dt>
+                        <dd>{hud.combo}×</dd>
+                    </div>
+                    <div>
+                        <dt>Accuracy</dt>
+                        <dd>{hud.accuracy}%</dd>
+                    </div>
+                </dl>
             </div>
 
             <div className={styles.window} style={{ aspectRatio: String(1 / height) }}>
@@ -403,10 +465,10 @@ export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
                         <button
                             type="button"
                             className={`${styles.button} ${styles.playButton}`}
-                            onClick={() => void toggle()}
+                            onClick={() => void play()}
                             disabled={status === "loading" || !notes.length}
                         >
-                            {buttonLabel}
+                            {status === "loading" ? "Loading…" : "Play"}
                         </button>
                     </div>
                 )}

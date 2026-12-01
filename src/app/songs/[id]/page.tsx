@@ -52,7 +52,7 @@ export default async function SongPage({
                         ))}
                     </dl>
                     {score ? (
-                        <SongPlayer key={id} {...score} />
+                        <SongPlayer key={id} songId={Number(id)} {...score} />
                     ) : (
                         <>
                             <p>Sheet music could not be loaded.</p>

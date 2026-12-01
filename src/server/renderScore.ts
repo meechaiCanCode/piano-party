@@ -128,9 +128,9 @@ async function renderUncached(filePath: string): Promise<Score | null> {
 
 function resolveSongPath(filePath: string): string {
     const root = process.cwd();
-    const dataRoot = path.resolve(root, "data");
+    const dataRoot = path.resolve(root, "data/filtered_songs_ly");
     const normalized = filePath.replaceAll("\\", "/");
-    const source = path.resolve(root, "src/scripts", normalized);
+    const source = path.resolve(dataRoot, normalized);
     const relative = path.relative(dataRoot, source);
 
     if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) ||

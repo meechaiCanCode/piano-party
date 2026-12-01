@@ -194,6 +194,7 @@ FROM (VALUES
   ('Traditional/traditioner_af_swenska_folk_dansar.3.7/traditioner_af_swenska_folk_dansar.3.7.ly', 32.09),
   ('Traditional/traditioner_af_swenska_folk_dansar.3.8/traditioner_af_swenska_folk_dansar.3.8.ly', 30.24),
   ('Traditional/traditioner_af_swenska_folk_dansar.3.9/traditioner_af_swenska_folk_dansar.3.9.ly', 35.21),
+  ('Traditional/twinkle/twinkle.ly', 7.29),
   ('Yaniewicz/leslanciers/leslanciers.ly', 22.02)
 ) AS v(file_path, difficulty)
 WHERE s.file_path = v.file_path;

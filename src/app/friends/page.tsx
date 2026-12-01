@@ -20,14 +20,18 @@ function ActionButton({
 	action,
 	targetId,
 	label,
+	danger = false,
 }: {
 	action: SocialAction;
 	targetId: string;
 	label: string;
+	danger?: boolean;
 }) {
 	return (
 		<form action={performSocialAction.bind(null, action, targetId)}>
-			<button type="submit">{label}</button>
+			<button type="submit" className={danger ? styles.danger : undefined}>
+				{label}
+			</button>
 		</form>
 	);
 }
@@ -109,6 +113,7 @@ export default async function FriendsPage({ searchParams }: Props) {
 							/>
 							<ActionButton
 								action="decline"
+								danger
 								targetId={player.id}
 								label="Decline"
 							/>
@@ -141,11 +146,13 @@ export default async function FriendsPage({ searchParams }: Props) {
 						<div className={styles.actions}>
 							<ActionButton
 								action="remove"
+								danger
 								targetId={player.id}
 								label="Remove"
 							/>
 							<ActionButton
 								action="block"
+								danger
 								targetId={player.id}
 								label="Block"
 							/>

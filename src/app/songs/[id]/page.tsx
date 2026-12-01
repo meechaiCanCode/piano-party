@@ -29,23 +29,25 @@ export default async function SongPage({
     return (
         <main>
             <article>
-                <h1>{song.title}</h1>
-                {score ? (
-                    <SongPlayer key={id} {...score} />
-                ) : (
-                    <>
-                        <p>Sheet music could not be loaded.</p>
-                        <PianoKeyboard />
-                    </>
-                )}
-                <p>Composer: {song.composer || "Unknown"}</p>
-                <p>Genre: {song.style || "Unspecified"}</p>
-                <p>Tempo: {song.tempo != null ? `${song.tempo} BPM` : "Unknown"}</p>
-                <p>Key: {[song.key_tonic, song.key_mode].filter(Boolean).join(" ") || "Unknown"}</p>
-                <p>Time signature: {song.time_numerator && song.time_denominator
-                    ? `${song.time_numerator}/${song.time_denominator}`
-                    : "Unknown"}</p>
-                <p>Difficulty: {song.difficulty ?? "Unrated"}</p>
+                <div className="card">
+                  <h1>{song.title}</h1>
+                  {score ? (
+                      <SongPlayer key={id} {...score} />
+                  ) : (
+                      <>
+                          <p>Sheet music could not be loaded.</p>
+                          <PianoKeyboard />
+                      </>
+                  )}
+                  <p>Composer: {song.composer || "Unknown"}</p>
+                  <p>Genre: {song.style || "Unspecified"}</p>
+                  <p>Tempo: {song.tempo != null ? `${song.tempo} BPM` : "Unknown"}</p>
+                  <p>Key: {[song.key_tonic, song.key_mode].filter(Boolean).join(" ") || "Unknown"}</p>
+                  <p>Time signature: {song.time_numerator && song.time_denominator
+                      ? `${song.time_numerator}/${song.time_denominator}`
+                      : "Unknown"}</p>
+                  <p>Difficulty: {song.difficulty ?? "Unrated"}</p>
+                </div>
             </article>
         </main>
     );

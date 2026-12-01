@@ -13,10 +13,10 @@
 
 .button {
     padding: 0.5rem 1.25rem;
-    border: 2px solid #1769f6;
+    border: 2px solid var(--color-accent);
     border-radius: 8px;
-    background: #1769f6;
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
     font: inherit;
     cursor: pointer;
 }
@@ -28,10 +28,10 @@
 
 .window {
     padding: 0.5rem 0.75rem;
-    border: 2px solid #1769f6;
+    border: 2px solid var(--color-accent);
     border-radius: 12px;
     overflow: hidden;
-    background: #fff;
+    background: white;
     color: #1b1b1b;
 }
 
@@ -56,9 +56,9 @@
 }
 
 .status {
-    color: #1b1b1b;
+    color: var(--color-text);
 }
 
 .error {
-    color: #b00020;
+    color: var(--color-error);
 }

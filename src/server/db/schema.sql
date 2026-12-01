@@ -44,6 +44,7 @@ CREATE TABLE Attempts (
     time_played TIMESTAMPTZ NOT NULL,   -- Timestamp that the song ended
 
     score REAL NOT NULL,
+    max_combo INT NOT NULL,
     notes_hit INT NOT NULL,             -- Notes played correctly
     notes_missed INT NOT NULL,          -- Notes not hit in the correct time window
     notes_incorrect INT NOT NULL        -- Extraneous notes played

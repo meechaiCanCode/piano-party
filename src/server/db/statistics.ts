@@ -9,6 +9,7 @@ export type AttemptConstructor = {
     timePlayed : Date,
 
     score : number,
+    maxCombo : number,
     notesHit : number,
     notesMissed : number,
     notesIncorrect : number
@@ -19,7 +20,7 @@ export type Attempt = Readonly<AttemptConstructor & {
     userId : string
 }>
 
-export const ATTEMPT_FIELDS = `id, user_id AS "userId", song_id AS "songId", song_completed AS "songCompleted", time_played AS "timePlayed", score, notes_hit AS "notesHit", notes_missed AS "notesMissed", notes_incorrect AS "notesIncorrect"`
+export const ATTEMPT_FIELDS = `id, user_id AS "userId", song_id AS "songId", song_completed AS "songCompleted", time_played AS "timePlayed", score, max_combo AS "maxCombo", notes_hit AS "notesHit", notes_missed AS "notesMissed", notes_incorrect AS "notesIncorrect"`
 
 /**
  * Logs a new song attempt into the DB as the currently logged in user
@@ -35,19 +36,22 @@ export async function logAttempt(attempt : AttemptConstructor): Promise<Attempt 
         return "Score is negative";
     if (!Number.isInteger(attempt.notesHit) || attempt.notesHit < 0)
         return "Notes hit is not a positive integer";
-    if (!Number.isInteger(attempt.notesMissed) || attempt.notesHit < 0)
+    if (!Number.isInteger(attempt.notesMissed) || attempt.notesMissed < 0)
         return "Notes missed is not a positive integer";
-    if (!Number.isInteger(attempt.notesHit) || attempt.notesHit < 0)
+    if (!Number.isInteger(attempt.notesIncorrect) || attempt.notesIncorrect < 0)
         return "Notes incorrect is not a positive integer";
+    if (!Number.isInteger(attempt.maxCombo) || attempt.maxCombo < 0)
+        return "Max combo is not a positive integer";
     try {
         const result = await pool.query(
-            `INSERT INTO Attempts (user_id, song_id, song_completed, time_played, score, notes_hit, notes_missed, notes_incorrect) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${ATTEMPT_FIELDS}`,
+            `INSERT INTO Attempts (user_id, song_id, song_completed, time_played, score, max_combo, notes_hit, notes_missed, notes_incorrect) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ${ATTEMPT_FIELDS}`,
             [
                 currentUser.id, 
                 attempt.songId,
                 attempt.songCompleted, 
                 attempt.timePlayed, 
                 attempt.score, 
+                attempt.maxCombo,
                 attempt.notesHit, 
                 attempt.notesMissed, 
                 attempt.notesIncorrect
@@ -75,4 +79,17 @@ export async function getAttemptsByUser(userId : string | null) : Promise<Attemp
         return [];
     const result = await pool.query(`SELECT ${ATTEMPT_FIELDS}  FROM Attempts WHERE user_id = $1`, [userId]);
     return result.rows;
+}
+
+export async function getBestAttemptsForUser(userId : string | null, songIds : number[]) : Promise<Map<number, Attempt>>
+{
+    if (!userId || songIds.length === 0)
+        return new Map();
+    const result = await pool.query(
+        `SELECT DISTINCT ON (song_id) ${ATTEMPT_FIELDS}
+         FROM Attempts
+         WHERE user_id = $1 AND song_id = ANY($2)
+         ORDER BY song_id, score DESC, notes_hit DESC, max_combo DESC`,
+        [userId, songIds]);
+    return new Map(result.rows.map((row : Attempt) => [row.songId, row]));
 }

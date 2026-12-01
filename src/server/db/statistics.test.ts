@@ -13,6 +13,7 @@ const SAMPLE_ATTEMPT : statistics.AttemptConstructor = {
     timePlayed : new Date(),
 
     score : 5,
+    maxCombo : 0,
     notesHit : 0,
     notesMissed : 0,
     notesIncorrect : 0
@@ -38,6 +39,7 @@ describe("logAttempt", () => {
             songCompleted: expect.any(Boolean),
             timePlayed: expect.any(Date),
             score: expect.any(Number),
+            maxCombo: expect.any(Number),
             notesHit: expect.any(Number),
             notesMissed: expect.any(Number),
             notesIncorrect: expect.any(Number)

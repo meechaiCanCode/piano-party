@@ -5,7 +5,7 @@ import type { Score, ScoreSystem } from "@/server/renderScore";
 import PianoKeyboard, { noteRange } from "./PianoKeyboard";
 import styles from "./player.module.css";
 import { saveAttempt } from "./actions";
-import { hit, miss, wrong, newStats, rate, timing } from "./scoring";
+import { hit, miss, wrong, newStats, rate, timing, accuracy } from "./scoring";
 
 const SAMPLE_MIDI = [21, 33, 45, 57, 69, 81, 93, 105];
 const VISIBLE_SYSTEMS = 2;
@@ -169,11 +169,10 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
 
     function updateHud() {
         const notesHit = hits.current.size;
-        const judged = notesHit + stats.current.missed;
         setHud({
             score: stats.current.score,
             combo: stats.current.combo,
-            accuracy: judged ? Math.round((notesHit / judged) * 100) : 100,
+            accuracy: Math.round(accuracy(notesHit, stats.current.missed)),
         });
     }
 
@@ -194,6 +193,7 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
             songCompleted: true,
             timePlayed: startedAt.current ?? new Date(),
             score: stats.current.score,
+            maxCombo: stats.current.maxCombo,
             notesHit: hits.current.size,
             notesMissed: stats.current.missed,
             notesIncorrect: stats.current.incorrect,

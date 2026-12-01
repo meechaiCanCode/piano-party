@@ -30,6 +30,10 @@
   --color-error: #ff8a80;
   --color-error-rgb: 179, 38, 30;
   --color-success: #aaddaa;
+  --color-warn: #e8a33d;
+  --color-success-text: #2e7d32;
+  --color-warn-text: #b26a00;
+  --color-error-text: #c62828;
   --color-shadow: rgba(0, 0, 0, 0.4);
   --color-shadow-soft: rgba(0, 0, 0, 0.2);
 }
@@ -54,6 +58,10 @@
   --color-error: #ff8a80;
   --color-error-rgb: 255, 138, 128;
   --color-success: #2f6b3a;
+  --color-warn: #f0b34a;
+  --color-success-text: #5fbf6f;
+  --color-warn-text: #f0b34a;
+  --color-error-text: #ff8a80;
   --color-shadow: rgba(0, 0, 0, 0.6);
   --color-shadow-soft: rgba(0, 0, 0, 0.4);
 }
@@ -79,6 +87,10 @@
   --color-error: #fb4934;
   --color-error-rgb: 251, 73, 52;
   --color-success: #79740e;
+  --color-warn: #fe8019;
+  --color-success-text: #b8bb26;
+  --color-warn-text: #fe8019;
+  --color-error-text: #fb4934;
   --color-shadow: rgba(0, 0, 0, 0.6);
   --color-shadow-soft: rgba(0, 0, 0, 0.4);
 }
@@ -104,6 +116,10 @@
   --color-error: #bf616a;
   --color-error-rgb: 191, 97, 106;
   --color-success: #5d7a4a;
+  --color-warn: #ebcb8b;
+  --color-success-text: #a3be8c;
+  --color-warn-text: #ebcb8b;
+  --color-error-text: #e0838c;
   --color-shadow: rgba(0, 0, 0, 0.5);
   --color-shadow-soft: rgba(0, 0, 0, 0.3);
 }
@@ -129,6 +145,10 @@
   --color-error: #fc5d7c;
   --color-error-rgb: 252, 93, 124;
   --color-success: #4b6b37;
+  --color-warn: #f39660;
+  --color-success-text: #6fbf5a;
+  --color-warn-text: #f39660;
+  --color-error-text: #fc5d7c;
   --color-shadow: rgba(0, 0, 0, 0.5);
   --color-shadow-soft: rgba(0, 0, 0, 0.3);
 }
@@ -159,6 +179,11 @@
   --color-success-hover: color-mix(
     in srgb,
     var(--color-success),
+    var(--hover-mix) 15%
+  );
+  --color-warn-hover: color-mix(
+    in srgb,
+    var(--color-warn),
     var(--hover-mix) 15%
   );
 }

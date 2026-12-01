@@ -2,11 +2,11 @@
   display: flex;
   gap: 0.75rem;
   width: 100%;
-  flex-wrap: wrap;          /* stacks on narrow screens */
+  flex-wrap: wrap; /* stacks on narrow screens */
 }
 
 .row > * {
-  flex: 1 1 200px;          /* side by side, but wrap below ~200px each */
+  flex: 1 1 200px; /* side by side, but wrap below ~200px each */
 }
 
 .page {
@@ -34,20 +34,14 @@
 }
 
 .card {
-    box-sizing: border-box;
-    background-color: #f2f2f2;
-    border: 1px solid #2f2f2f;
-    border-radius: 12px;
-    padding: 2.0rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.0rem;
-    max-width: 600px;
-    width: 100%;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 600px;
+  width: 100%;
 }
-
 
 .field {
   display: flex;
@@ -57,40 +51,40 @@
 }
 
 .field input {
-    width: 100%;
-    padding: 0.65rem 0.85rem;
-    border: 1px solid #2f2f2f;
-    border-radius: 8px;
-    background-color: #f2f2f2;
-    color: #1b1b1b;
-    font-size: 0.95rem;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-surface);
+  border-radius: 8px;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.95rem;
 }
 
 .form input:focus {
-    outline: none;
-    border-color: #9292ff;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2)
+  outline: none;
+  border-color: var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-shadow-soft);
 }
 
 .ban {
-    padding: 0.7rem;
-    border: none;
-    border-radius: 6px;
-    background-color: #ff5555;
-    color: #ffffff;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
-    transition: background-color 0.15s ease;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--color-error);
+  color: var(--color-text-on-accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.15s ease;
 }
 
 .unban {
   padding: 0.7rem;
   border: none;
   border-radius: 6px;
-  background-color: #aaddaa;
-  color: #1b1b1b;
+  background-color: var(--color-success);
+  color: var(--color-text);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -98,43 +92,43 @@
 }
 
 .ban:hover {
-  background-color: #cc3333;
+  background-color: var(--color-error-hover);
   outline-offset: 2px;
 }
 
 .unban:hover {
-  background-color: #88aa88;
+  background-color: var(--color-success-hover);
   outline-offset: 2px;
 }
 .ban:focus-visible {
-  outline: 2px solid #dd4444;
+  outline: 2px solid var(--color-error-hover);
   outline-offset: 2px;
 }
 .unban:focus-visible {
-  outline: 2px solid #aaddaa;
+  outline: 2px solid var(--color-success-hover);
   outline-offset: 2px;
 }
 
-.label{
-    color: #2f2f2f;
-    font-size: 16px;
+.label {
+  color: var(--color-text-secondary);
+  font-size: 16px;
 }
 
 .title {
   font-family: var(--font-display), serif;
   margin-bottom: 0.5rem;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid #3a3a3a;
+  border-bottom: 1px solid var(--color-border);
   width: 100%;
   text-align: center;
-  color: #1b1b1b;
+  color: var(--color-text);
 }
 
 .error {
-  color: #ff8a80;
+  color: var(--color-error);
   font-size: 0.85rem;
-  background-color: rgba(179, 38, 30, 0.15);
-  border: 1px solid rgba(179, 38, 30, 0.4);
+  background-color: rgba(var(--color-error-rgb), 0.15);
+  border: 1px solid rgba(var(--color-error-rgb), 0.4);
   border-radius: 6px;
   padding: 0.5rem 0.75rem;
 }
@@ -143,7 +137,7 @@
   width: 100%;
   max-height: 240px;
   overflow-y: auto;
-  border: 1px solid #2f2f2f;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
 }
 
@@ -151,29 +145,30 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 0.95rem;
-  color: #1b1b1b;
+  color: var(--color-text);
 }
 
 .bannedTable th,
 .bannedTable td {
   padding: 0.5rem 0.75rem;
   text-align: left;
-  border-bottom: 1px solid #d0d0d0;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .bannedTable thead th {
-  position: sticky;   /* header stays put while scrolling */
+  position: sticky; /* header stays put while scrolling */
   top: 0;
-  background-color: #e4e4e4;
+  font-size: 1.05rem;
+  background-color: var(--color-bg);
 }
 
 .bannedTable tbody tr:last-child td {
   border-bottom: none;
 }
 
-.hint{
+.hint {
   font-style: italic;
-  color:#3a3a3a;
+  color: var(--color-text-subtle);
   font-size: 0.75rem;
 }
 

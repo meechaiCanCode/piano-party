@@ -1,9 +1,7 @@
 .content {
-    background-color: #f2f2f2;
     max-width: 85vw;
     min-width: 40vw;
     padding: 2rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     justify-content: center;
     text-align: center;
     align-items: center;
@@ -13,9 +11,13 @@
     width: 50%;
 }
 
-.content img {
+/* The SVG is a mask, the color comes from the theme. */
+.logo {
+    display: block;
     width: 30vw;
-    height: auto;
+    aspect-ratio: 2253.7 / 1458.79; /* the SVG's viewBox */
+    background-color: var(--color-accent);
+    mask: url("/images/logo-text-blue.svg") center / contain no-repeat;
 }
 
 .content .buttons {
@@ -28,11 +30,11 @@
 }
 
 .content .buttons a {
-  background-color: #6c6cff;
+  background-color: var(--color-accent);
   text-decoration: none;
   border: none;
   border-radius: 9999px;
-  color: #f2f2f2;
+  color: var(--color-text-on-accent);
   padding: 10px 32px;
   display: inline-block;
   font-size: 1.5vw;

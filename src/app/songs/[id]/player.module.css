@@ -53,11 +53,6 @@
     transition: transform 300ms ease-out;
 }
 
-.dimmed {
-    filter: grayscale(1);
-    opacity: 0.8;
-}
-
 .overlay {
     position: absolute;
     inset: 0;
@@ -77,11 +72,19 @@
     filter: grayscale(0.6);
 }
 
+/* Badge for contrast and so users still see the first notes*/
 .count {
+    display: grid;
+    place-items: center;
+    width: 1.6em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+    box-shadow: 0 4px 16px var(--color-shadow);
     font-family: var(--font-display), serif;
-    font-size: clamp(3rem, 12vw, 7rem);
+    font-size: 2.5rem;
     line-height: 1;
-    color: #1b1b1b; /* the sheet stays white in every theme */
 }
 
 @media (prefers-reduced-motion: reduce) {

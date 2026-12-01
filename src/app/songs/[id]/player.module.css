@@ -21,7 +21,7 @@
     align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
-    min-height: 2.75rem; /* holds its space while the button is hidden */
+    min-height: 2.75rem;
 }
 
 .button {
@@ -53,11 +53,6 @@
     transition: transform 300ms ease-out;
 }
 
-.dimmed {
-    filter: grayscale(1);
-    opacity: 0.1;
-}
-
 .overlay {
     position: absolute;
     inset: 0;
@@ -77,11 +72,19 @@
     filter: grayscale(0.6);
 }
 
+/* Badge for contrast and so users still see the first notes*/
 .count {
+    display: grid;
+    place-items: center;
+    width: 1.6em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+    box-shadow: 0 4px 16px var(--color-shadow);
     font-family: var(--font-display), serif;
-    font-size: clamp(3rem, 12vw, 7rem);
+    font-size: 2.5rem;
     line-height: 1;
-    color: #1b1b1b; /* the sheet stays white in every theme */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -106,4 +109,23 @@
 
 .error {
     color: var(--color-error);
+}
+
+.hud {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0 0 0 auto;
+    text-align: center;
+}
+
+.hud dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.hud dd {
+    margin: 0;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
 }

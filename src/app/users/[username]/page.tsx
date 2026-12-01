@@ -67,13 +67,13 @@ export default async function PublicUserPage({ params }: Props) {
 
 				{player.relationship === "friend" && (
 					<form action={performSocialAction.bind(null, "remove", player.id)}>
-						<button type="submit">Remove Friend</button>
+						<button type="submit" className={styles.danger}>Remove Friend</button>
 					</form>
 				)}
 
 				{player.relationship !== "self" && (
 					<form action={performSocialAction.bind(null, "block", player.id)}>
-						<button type="submit">Block User</button>
+						<button type="submit" className={styles.danger}>Block User</button>
 					</form>
 				)}
 			</section>

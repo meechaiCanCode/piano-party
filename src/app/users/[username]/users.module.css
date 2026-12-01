@@ -38,6 +38,16 @@
   background: var(--color-accent-hover);
 }
 
+.page .danger {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-text-on-accent);
+}
+
+.page .danger:hover {
+  background: var(--color-error-hover);
+}
+
 @media (max-width: 600px) {
   .page {
     padding: 1rem;

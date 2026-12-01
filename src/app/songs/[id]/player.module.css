@@ -1,6 +1,19 @@
+/*
+ * The sheet and keyboard both scale with width, so narrow the player on short
+ * screens to keep them visible together. 18rem covers everything around them;
+ * 0.22 is the keyboard's height per unit of width (3 / 14).
+ */
 .player {
-    width: min(52rem, 92vw);
-    margin: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(100%, max(30rem, 70dvh / (var(--score-ratio) + 0.22)));
+    margin-inline: auto;
+}
+
+.song {
+    width: min(90rem, 100% - 2rem);
+    margin-block: 1.5rem;
 }
 
 .controls {
@@ -8,7 +21,7 @@
     align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
-    margin-bottom: 0.75rem;
+    min-height: 2.75rem; /* holds its space while the button is hidden */
 }
 
 .button {
@@ -27,6 +40,7 @@
 }
 
 .window {
+    position: relative;
     padding: 0.5rem 0.75rem;
     border: 2px solid var(--color-accent);
     border-radius: 12px;
@@ -37,6 +51,37 @@
 
 .stack {
     transition: transform 300ms ease-out;
+}
+
+.dimmed {
+    filter: grayscale(1);
+    opacity: 0.1;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.playButton {
+    padding: 0.75rem 2.5rem;
+    font-size: 1.5rem;
+}
+
+/* The overlay button sits on the faded sheet, so keep it solid when disabled. */
+.playButton:disabled {
+    opacity: 1;
+    filter: grayscale(0.6);
+}
+
+.count {
+    font-family: var(--font-display), serif;
+    font-size: clamp(3rem, 12vw, 7rem);
+    line-height: 1;
+    color: #1b1b1b; /* the sheet stays white in every theme */
 }
 
 @media (prefers-reduced-motion: reduce) {

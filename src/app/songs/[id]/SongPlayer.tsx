@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Score, ScoreSystem } from "@/server/renderScore";
 import PianoKeyboard, { noteRange } from "./PianoKeyboard";
 import styles from "./player.module.css";
@@ -14,7 +14,7 @@ const SCHEDULE_INTERVAL = 250;
 const HIT_WINDOW = 0.15;
 const CHORD_WINDOW = 0.03;
 
-type Status = "idle" | "loading" | "playing" | "paused";
+type Status = "idle" | "loading" | "counting" | "playing" | "paused";
 type Sample = { midi: number; buffer: AudioBuffer };
 type Change = { at: number; key: string; delta: number; system?: number };
 type Band = { width: number; offset: number };
@@ -71,9 +71,10 @@ function camera(pages: Score["pages"], systems: ScoreSystem[]) {
     return { bands, height: height || 1, total };
 }
 
-export default function SongPlayer({ pages, notes, systems }: Score) {
+export default function SongPlayer({ pages, notes, systems, countIn }: Score) {
     const [status, setStatus] = useState<Status>("idle");
     const [system, setSystem] = useState(0);
+    const [count, setCount] = useState(0);
     const [feedback, setFeedback] = useState("");
     const [error, setError] = useState("");
 
@@ -152,6 +153,7 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
 
     function finish() {
         closeAudio();
+        setCount(0);
         active.current.clear();
         for (const group of heads.current.values()) {
             for (const head of group) head.style.color = "";
@@ -161,9 +163,11 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
 
     function checkNote(pitch: number) {
         const context = audio.current;
-        if (status !== "playing" || context?.state !== "running") return;
+        if ((status !== "counting" && status !== "playing") || context?.state !== "running") return;
 
         const elapsed = context.currentTime - origin.current;
+        // Presses during the count-in don't count, apart from a slightly early first note.
+        if (elapsed < -HIT_WINDOW) return;
 
         // Notes are ordered by start time. Skip notes too old to match again.
         while (
@@ -243,6 +247,9 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
         if (!context) return;
 
         const elapsed = context.currentTime - origin.current;
+        setCount(elapsed < 0 ? Math.min(countIn.beats, Math.ceil(-elapsed / countIn.beatSeconds)) : 0);
+        if (elapsed >= 0) setStatus(current => current === "counting" ? "playing" : current);
+
         while (nextChange.current < changes.length && changes[nextChange.current].at <= elapsed) {
             const change = changes[nextChange.current++];
             const count = (active.current.get(change.key) ?? 0) + change.delta;
@@ -262,6 +269,26 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
             finish();
         } else {
             frame.current = requestAnimationFrame(tick);
+        }
+    }
+
+    function scheduleClicks(context: AudioContext, output: AudioNode, from: number) {
+        for (let beat = 0; beat < countIn.beats; beat++) {
+            const at = from + beat * countIn.beatSeconds;
+            const click = context.createOscillator();
+            const gain = context.createGain();
+
+            click.frequency.value = beat === 0 ? 1500 : 1000; // accent the first beat
+            gain.gain.setValueAtTime(0.4, at);
+            gain.gain.exponentialRampToValueAtTime(0.001, at + 0.06);
+
+            click.connect(gain).connect(output);
+            click.onended = () => {
+                click.disconnect();
+                gain.disconnect();
+            };
+            click.start(at);
+            click.stop(at + 0.07);
         }
     }
 
@@ -294,14 +321,17 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
         output.connect(context.createDynamicsCompressor()).connect(context.destination);
         master.current = output;
 
-        origin.current = context.currentTime + 0.2;
+        const countStart = context.currentTime + 0.1;
+        origin.current = countStart + countIn.beats * countIn.beatSeconds;
+        scheduleClicks(context, output, countStart);
         nextNote.current = 0;
         nextChange.current = 0;
         firstCandidate.current = 0;
         hits.current.clear();
         setFeedback("");
         setSystem(0);
-        setStatus("playing");
+        setCount(countIn.beats);
+        setStatus("counting");
         runTimers();
     }
 
@@ -312,14 +342,14 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
 
         try {
             const context = audio.current;
-            if (status === "playing" && context) {
+            if ((status === "counting" || status === "playing") && context) {
                 stopTimers();
                 await context.suspend();
                 if (audio.current === context) setStatus("paused");
             } else if (status === "paused" && context) {
                 await context.resume();
                 if (audio.current !== context) return;
-                setStatus("playing");
+                setStatus(context.currentTime < origin.current ? "counting" : "playing");
                 runTimers();
             } else if (status === "idle") {
                 await start();
@@ -335,21 +365,25 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
     const buttonLabel = {
         idle: "Play",
         loading: "Loading…",
+        counting: "Pause",
         playing: "Pause",
         paused: "Resume",
     }[status];
 
+    const waiting = status === "idle" || status === "loading";
+
     return (
-        <section className={styles.player} aria-label="Sheet music player">
+        <section
+            className={styles.player}
+            style={{ "--score-ratio": height } as CSSProperties}
+            aria-label="Sheet music player"
+        >
             <div className={styles.controls}>
-                <button
-                    type="button"
-                    className={styles.button}
-                    onClick={() => void toggle()}
-                    disabled={status === "loading" || !notes.length}
-                >
-                    {buttonLabel}
-                </button>
+                {!waiting && (
+                    <button type="button" className={styles.button} onClick={() => void toggle()}>
+                        {buttonLabel}
+                    </button>
+                )}
                 {feedback && <span className={styles.status} role="status">{feedback}</span>}
                 {!notes.length && <span className={styles.status}>No playable score for this song.</span>}
                 {error && <span className={styles.error} role="alert">{error}</span>}
@@ -358,11 +392,29 @@ export default function SongPlayer({ pages, notes, systems }: Score) {
             <div className={styles.window} style={{ aspectRatio: String(1 / height) }}>
                 <div
                     ref={stack}
-                    className={styles.stack}
+                    className={waiting || count > 0 ? `${styles.stack} ${styles.dimmed}` : styles.stack}
                     style={{ transform: `translateY(-${scroll}%)` }}
                 >
                     {scorePages}
                 </div>
+
+                {waiting && (
+                    <div className={styles.overlay}>
+                        <button
+                            type="button"
+                            className={`${styles.button} ${styles.playButton}`}
+                            onClick={() => void toggle()}
+                            disabled={status === "loading" || !notes.length}
+                        >
+                            {buttonLabel}
+                        </button>
+                    </div>
+                )}
+                {count > 0 && (
+                    <div className={styles.overlay}>
+                        <span className={styles.count} role="status">{count}</span>
+                    </div>
+                )}
             </div>
 
             <PianoKeyboard onNotePress={checkNote} />

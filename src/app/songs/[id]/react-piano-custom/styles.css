@@ -53,18 +53,18 @@
  * Styles of "active" or pressed-down keys
  */
 .ReactPiano__Key--active {
-  background: #3ac8da;
+  background: var(--color-accent);
 }
 
 .ReactPiano__Key--active.ReactPiano__Key--accidental {
   border: 1px solid #fff;
-  border-top: 1px solid #3ac8da;
+  border-top: 1px solid var(--color-accent);
   /* Slight height reduction for "pushed-down" effect */
   height: 65%;
 }
 
 .ReactPiano__Key--active.ReactPiano__Key--natural {
-  border: 1px solid #3ac8da;
+  border: 1px solid var(--color-accent);
   /* Slight height reduction for "pushed-down" effect */
   height: 98%;
 }
@@ -110,5 +110,5 @@
 }
 
 .ReactPiano__NoteLabel--natural.ReactPiano__NoteLabel--active {
-  color: #f8e8d5;
+  color: var(--color-text-on-accent);
 }

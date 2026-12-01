@@ -4,6 +4,7 @@ import { renderScore } from "@/server/renderScore";
 import PianoKeyboard from "./PianoKeyboard";
 
 import SongPlayer from "./SongPlayer";
+import styles from "./page.module.css";
 
 export default async function SongPage({
     params,
@@ -26,27 +27,38 @@ export default async function SongPage({
 
     const score = await renderScore(song.file_path);
 
+    const details = [
+        ["Composer", song.composer || "Unknown"],
+        ["Genre", song.style || "Unspecified"],
+        ["Tempo", song.tempo != null ? `${song.tempo} BPM` : "Unknown"],
+        ["Key", [song.key_tonic, song.key_mode].filter(Boolean).join(" ") || "Unknown"],
+        ["Time signature", song.time_numerator && song.time_denominator
+            ? `${song.time_numerator}/${song.time_denominator}`
+            : "Unknown"],
+        ["Difficulty", song.difficulty ?? "Unrated"],
+    ];
+
     return (
         <main>
-            <article>
-                <div className="card">
-                  <h1>{song.title}</h1>
-                  {score ? (
-                      <SongPlayer key={id} {...score} />
-                  ) : (
-                      <>
-                          <p>Sheet music could not be loaded.</p>
-                          <PianoKeyboard />
-                      </>
-                  )}
-                  <p>Composer: {song.composer || "Unknown"}</p>
-                  <p>Genre: {song.style || "Unspecified"}</p>
-                  <p>Tempo: {song.tempo != null ? `${song.tempo} BPM` : "Unknown"}</p>
-                  <p>Key: {[song.key_tonic, song.key_mode].filter(Boolean).join(" ") || "Unknown"}</p>
-                  <p>Time signature: {song.time_numerator && song.time_denominator
-                      ? `${song.time_numerator}/${song.time_denominator}`
-                      : "Unknown"}</p>
-                  <p>Difficulty: {song.difficulty ?? "Unrated"}</p>
+            <article className={styles.song}>
+                <div className={`card ${styles.sheet}`}>
+                    <h1>{song.title}</h1>
+                    <dl className={styles.details}>
+                        {details.map(([label, value]) => (
+                            <div key={label}>
+                                <dt>{label}</dt>
+                                <dd>{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    {score ? (
+                        <SongPlayer key={id} {...score} />
+                    ) : (
+                        <>
+                            <p>Sheet music could not be loaded.</p>
+                            <PianoKeyboard />
+                        </>
+                    )}
                 </div>
             </article>
         </main>

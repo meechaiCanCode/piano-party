@@ -21,7 +21,8 @@ export type ScoreNote = {
 export type ScoreSystem = { page: number; top: number; bottom: number };
 export type ViewBox = { x: number; y: number; width: number; height: number };
 export type ScorePage = { svg: string; viewBox: ViewBox };
-export type Score = { pages: ScorePage[]; notes: ScoreNote[]; systems: ScoreSystem[] };
+export type CountIn = { beats: number; beatSeconds: number };
+export type Score = { pages: ScorePage[]; notes: ScoreNote[]; systems: ScoreSystem[]; countIn: CountIn };
 
 type ParsedSystem = { top: number; bottom: number; center: number; keys: string[] };
 type ParsedPage = { svg: string; viewBox: ViewBox; systems: ParsedSystem[] };
@@ -95,7 +96,8 @@ async function renderUncached(filePath: string): Promise<Score | null> {
         const midiFiles = midiBase === "score" ? files : await readdir(temp);
         const midiFile = midiFiles.filter(file => new RegExp(`^${midiBase}(-\\d+)?\\.midi?$`, "i").test(file)).sort()[0];
         const ppnotes = parsePpNotes(midiStdout);
-        const midiNotes = midiFile ? parseMidi(await readFile(path.join(temp, midiFile))) : [];
+        const midiData = midiFile ? await readFile(path.join(temp, midiFile)) : null;
+        const midiNotes = midiData ? parseMidi(midiData) : [];
 
         const parsedPages: ParsedPage[] = [];
         for (const file of svgFiles) {
@@ -117,6 +119,7 @@ async function renderUncached(filePath: string): Promise<Score | null> {
             pages: parsedPages.map(page => ({ svg: page.svg, viewBox: page.viewBox })),
             notes: alignNotes(midiNotes, ppnotes, systems),
             systems: systems.map(({ page, top, bottom }) => ({ page, top, bottom })),
+            countIn: midiData ? parseCountIn(midiData) : { beats: 4, beatSeconds: 0.5 },
         };
     } finally {
         await rm(temp, { recursive: true, force: true });
@@ -248,6 +251,20 @@ function stripText(svg: string): string {
         .replace(/<desc\b[\s\S]*?<\/desc>/gi, "")
         .replace(/<script\b[\s\S]*?<\/script>/gi, "")
         .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*')/gi, "");
+}
+
+// One bar at the song's opening tempo and meter, defaulting to 4/4 at 120 BPM.
+function parseCountIn(data: Buffer): CountIn {
+    const { header } = new Midi(data);
+    const bpm = header.tempos[0]?.bpm || 120;
+    const [numerator = 4, denominator = 4] = header.timeSignatures[0]?.timeSignature ?? [];
+    // Compound meters such as 6/8 are felt in groups of three.
+    const group = numerator > 3 && numerator % 3 === 0 && denominator >= 8 ? 3 : 1;
+    return {
+        beats: numerator / group,
+        // MIDI tempo counts quarter notes per minute.
+        beatSeconds: (60 / bpm) * (4 / denominator) * group,
+    };
 }
 
 export function parseSvg(source: string): ParsedPage {

@@ -2,9 +2,9 @@ import { hit, miss, newStats, rate, timing, wrong } from "./scoring";
 
 describe("hit", () => {
     test.each([
-        [0.01, 100],
-        [0.04, 50],
-        [0.06, 25],
+        [0.02, 100],
+        [0.06, 50],
+        [0.09, 25],
         [0.12, 10],
     ])("a press %ss off scores %i", (distance, points) => {
         const stats = newStats();
@@ -27,9 +27,9 @@ describe("hit", () => {
 
 describe("feedback", () => {
     test.each([
-        [0.01, "Perfect"],
-        [0.04, "Great"],
-        [0.06, "Good"],
+        [0.02, "Perfect"],
+        [0.06, "Great"],
+        [0.09, "Good"],
         [0.12, "Bad"],
     ])("rates a press %ss off as %s", (distance, rating) => {
         expect(rate(distance)).toBe(rating);

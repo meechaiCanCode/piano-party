@@ -18,7 +18,7 @@ const POINTS: Record<Rating, number> = { Perfect: 100, Great: 50, Good: 25, Bad:
 export function rate(distance: number): Rating {
   if (distance <= 0.05) return "Perfect";
   if (distance <= 0.075) return "Great";
-  if (distance <= 0.01) return "Good";
+  if (distance <= 0.1) return "Good";
   return "Bad";
 }
 

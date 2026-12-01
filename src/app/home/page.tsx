@@ -34,11 +34,11 @@ export default async function Home({ searchParams, }: {
 
       <div className={styles.grid}>
         {songs.slice(0, 20).map((song) => (
-          <article key={song.id} className={`card ${styles.card}`}>
+          <Link key={song.id} href={`/songs/${song.id}`} className={`card ${styles.card}`}>
             <h2>{song.title}</h2>
             <p>{song.composer || "Unknown composer"}</p>
             <p>{song.style || "Unspecified genre"}</p>
-          </article>
+          </Link>
         ))}
       </div>
       {/* Empty spans keep "Page N" centered when there's no prev/next */}

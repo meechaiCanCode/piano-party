@@ -1,7 +1,6 @@
 /*
  * Themes
  * - Each theme sets only base colors. Computed colors (hover, overlay) live
- *   in the :root, [data-theme] block below so they're recomputed on every
  *   themed element, including the preview swatches in /settings.
  * - New theme: add a block here and an entry in src/app/themes.ts.
  */
@@ -9,6 +8,8 @@
 /* light (default) */
 :root,
 [data-theme="light"] {
+  --font-display: "Fraunces", serif;
+  --font-body: "Cascadia Mono", monospace;
   --hover-mix: black;
   --color-accent: #6c6cff;
   --color-accent-soft: #9292ff;

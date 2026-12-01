@@ -194,6 +194,7 @@ export default function SongPlayer({ pages, notes, systems, countIn, songId }: S
             songCompleted: true,
             timePlayed: startedAt.current ?? new Date(),
             score: stats.current.score,
+            maxCombo: stats.current.maxCombo,
             notesHit: hits.current.size,
             notesMissed: stats.current.missed,
             notesIncorrect: stats.current.incorrect,

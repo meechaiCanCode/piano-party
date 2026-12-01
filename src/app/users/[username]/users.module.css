@@ -19,7 +19,7 @@
   gap: 1rem;
   padding: 1.5rem;
   background: var(--color-card);
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-border-light);
   border-radius: 12px;
   color: var(--color-text);
 }

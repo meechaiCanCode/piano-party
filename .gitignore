@@ -44,3 +44,6 @@ next-env.d.ts
 
 # all songs
 /data/all_songs_ly
+# xml for difficulty scoring
+/data/converted_xml
+/data/difficulty.log

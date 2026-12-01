@@ -76,6 +76,54 @@ npm run db:reset
 ```
 This will wipe the current database and rebuild from `server/db/schema.sql`, then load test data from `server/db/seed.sql`
 
+## Adding new songs
+### 1. Add the song file
+Place the LilyPond file under `data/filtered_songs_ly/`, following the existing layout:
+```
+data/filtered_songs_ly/<Composer>/<piece>/<piece>.ly
+```
+A song is only added to the database if its file:
+- has a `title`
+- has a numeric tempo, e.g. `\tempo 4 = 100`
+- has a time signature, e.g. `\time 3/4`
+- has no `\include` lines
+- lists `Piano` as the instrument, if it lists one
+
+Rejected files are logged to `data/bad-songs.txt`.
+
+### 2. Regenerate the song seed data
+Run this from `src/scripts/` (the script writes `bad-songs.txt` using a relative path):
+```bash
+cd src/scripts
+npx tsx rawSongIter.ts ../../data/filtered_songs_ly ../server/db/seed-songs.sql
+cd ../..
+```
+`npx` may ask to install `tsx` the first time. This overwrites `seed-songs.sql`, but appends to `bad-songs.txt`.
+
+### 3. Score song difficulty
+
+`src/scripts/difficultySorter.py` scores every song in `data/filtered_songs_ly/` and writes `data/difficulty_rankings.csv`. Python dependencies are declared inside the script and locked in `difficultySorter.py.lock`, so [uv](https://docs.astral.sh/uv/) installs them automatically.
+
+Install uv and LilyPond:
+```bash
+# Linux (Debian/Ubuntu)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+sudo apt-get install lilypond
+# macOS
+brew install uv lilypond
+# Windows
+winget install astral-sh.uv
+winget install LilyPond
+```
+Run from the project root:
+```bash
+uv run src/scripts/difficultySorter.py
+```
+Running it overwrites `data/difficulty_rankings.csv`, `data/difficulty.log`, `src/server/db/seed-difficulty.sql` and `data/converted_xml/`. The `python-ly/` folder is required at the repo root since the MusicXML converter needs `python-ly/ly/xml/xml-export.ily` from it.
+
+### 4. Reload the db
+The db:reset command will apply the difficulty scores in the songs table.
+
 ## Test accounts
 | Credentials | Significance |
 |---|---|

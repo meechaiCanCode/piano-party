@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/server/db/session";
 import { getPublicPlayerByUsername } from "@/server/db/social";
 import { performSocialAction } from "@/app/friends/actions";
+import styles from "./users.module.css";
 
 type Props = {
 	params: Promise<{
@@ -29,19 +30,19 @@ export default async function PublicUserPage({ params }: Props) {
 	}
 
 	return (
-		<main className="profile-page">
+		<main className={styles.page}>
 			<Link href="/friends">Back to Friends</Link>
 
 			<h1>{player.username}</h1>
 
-			<section>
+			<section className={styles.section}>
 				<h2>Player Statistics</h2>
 				<p>Daily streak: {player.streak}</p>
 				<p>Level: Coming soon</p>
 				<p>Songs completed: Coming soon</p>
 			</section>
 
-			<section>
+			<section className={styles.section}>
 				<h2>Friendship</h2>
 
 				<p>Status: {player.relationship}</p>
@@ -66,13 +67,13 @@ export default async function PublicUserPage({ params }: Props) {
 
 				{player.relationship === "friend" && (
 					<form action={performSocialAction.bind(null, "remove", player.id)}>
-						<button type="submit">Remove Friend</button>
+						<button type="submit" className={styles.danger}>Remove Friend</button>
 					</form>
 				)}
 
 				{player.relationship !== "self" && (
 					<form action={performSocialAction.bind(null, "block", player.id)}>
-						<button type="submit">Block User</button>
+						<button type="submit" className={styles.danger}>Block User</button>
 					</form>
 				)}
 			</section>

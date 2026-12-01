@@ -7,6 +7,7 @@ import {
 	type SocialAction,
 } from "@/server/db/social";
 import { performSocialAction } from "./actions";
+import styles from "./friends.module.css";
 
 type Props = {
 	searchParams: Promise<{
@@ -19,14 +20,18 @@ function ActionButton({
 	action,
 	targetId,
 	label,
+	danger = false,
 }: {
 	action: SocialAction;
 	targetId: string;
 	label: string;
+	danger?: boolean;
 }) {
 	return (
 		<form action={performSocialAction.bind(null, action, targetId)}>
-			<button type="submit">{label}</button>
+			<button type="submit" className={danger ? styles.danger : undefined}>
+				{label}
+			</button>
 		</form>
 	);
 }
@@ -43,11 +48,11 @@ export default async function FriendsPage({ searchParams }: Props) {
 		searchPlayers(user.id, query),
 	]);
 	return (
-		<main className="friends-page">
+		<main className={styles.page}>
 			<h1>Friends</h1>
-			<section className="friends-section">
+			<section className={styles.section}>
 				<h2>Find Players</h2>
-				<form action="/friends" method="get" className="friends-search">
+				<form action="/friends" method="get" className={styles.search}>
 					<input
 						type="search"
 						name="q"
@@ -62,11 +67,11 @@ export default async function FriendsPage({ searchParams }: Props) {
 					<p>No matching players found.</p>
 				)}
 				{results.map((player) => (
-					<div className="friends-player" key={player.id}>
+					<div className={styles.player} key={player.id}>
 						<Link href={`/users/${encodeURIComponent(player.username)}`}>
 							{player.username}
 						</Link>
-						<div className="friends-actions">
+						<div className={styles.actions}>
 							{player.relationship === "none" && (
 								<ActionButton
 									action="send"
@@ -94,13 +99,13 @@ export default async function FriendsPage({ searchParams }: Props) {
 					</div>
 				))}
 			</section>
-			<section className="friends-section">
+			<section className={styles.section}>
 				<h2>Incoming Requests ({lists.incoming.length})</h2>
 				{lists.incoming.length === 0 && <p>No incoming requests.</p>}
 				{lists.incoming.map((player) => (
-					<div className="friends-player" key={player.id}>
+					<div className={styles.player} key={player.id}>
 						<span>{player.username}</span>
-						<div className="friends-actions">
+						<div className={styles.actions}>
 							<ActionButton
 								action="accept"
 								targetId={player.id}
@@ -108,6 +113,7 @@ export default async function FriendsPage({ searchParams }: Props) {
 							/>
 							<ActionButton
 								action="decline"
+								danger
 								targetId={player.id}
 								label="Decline"
 							/>
@@ -115,11 +121,11 @@ export default async function FriendsPage({ searchParams }: Props) {
 					</div>
 				))}
 			</section>
-			<section className="friends-section">
+			<section className={styles.section}>
 				<h2>Outgoing Requests ({lists.outgoing.length})</h2>
 				{lists.outgoing.length === 0 && <p>No outgoing requests.</p>}
 				{lists.outgoing.map((player) => (
-					<div className="friends-player" key={player.id}>
+					<div className={styles.player} key={player.id}>
 						<span>{player.username}</span>
 						<ActionButton
 							action="cancel"
@@ -129,22 +135,24 @@ export default async function FriendsPage({ searchParams }: Props) {
 					</div>
 				))}
 			</section>
-			<section className="friends-section">
+			<section className={styles.section}>
 				<h2>My Friends ({lists.friends.length})</h2>
 				{lists.friends.length === 0 && <p>No friends yet.</p>}
 				{lists.friends.map((player) => (
-					<div className="friends-player" key={player.id}>
+					<div className={styles.player} key={player.id}>
 						<Link href={`/users/${encodeURIComponent(player.username)}`}>
 							{player.username}
 						</Link>
-						<div className="friends-actions">
+						<div className={styles.actions}>
 							<ActionButton
 								action="remove"
+								danger
 								targetId={player.id}
 								label="Remove"
 							/>
 							<ActionButton
 								action="block"
+								danger
 								targetId={player.id}
 								label="Block"
 							/>
@@ -152,11 +160,11 @@ export default async function FriendsPage({ searchParams }: Props) {
 					</div>
 				))}
 			</section>
-			<section className="friends-section">
+			<section className={styles.section}>
 				<h2>Blocked Users ({lists.blocked.length})</h2>
 				{lists.blocked.length === 0 && <p>No blocked users.</p>}
 				{lists.blocked.map((player) => (
-					<div className="friends-player" key={player.id}>
+					<div className={styles.player} key={player.id}>
 						<span>{player.username}</span>
 						<ActionButton
 							action="unblock"

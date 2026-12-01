@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/server/db/session";
 import { getPublicPlayerByUsername } from "@/server/db/social";
 import { performSocialAction } from "@/app/friends/actions";
+import styles from "./users.module.css";
 
 type Props = {
 	params: Promise<{
@@ -29,19 +30,19 @@ export default async function PublicUserPage({ params }: Props) {
 	}
 
 	return (
-		<main className="profile-page">
+		<main className={styles.page}>
 			<Link href="/friends">Back to Friends</Link>
 
 			<h1>{player.username}</h1>
 
-			<section>
+			<section className={styles.section}>
 				<h2>Player Statistics</h2>
 				<p>Daily streak: {player.streak}</p>
 				<p>Level: Coming soon</p>
 				<p>Songs completed: Coming soon</p>
 			</section>
 
-			<section>
+			<section className={styles.section}>
 				<h2>Friendship</h2>
 
 				<p>Status: {player.relationship}</p>
